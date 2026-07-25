@@ -38,7 +38,24 @@ func normalizeValue(v any) string {
 	return s
 }
 
-func (u *JudgeUsecase) Judge(req JudgeRequest, expectedJSON string, hint string) JudgeResponse {
+// sortRowsCanonical は行順非依存の採点用に、行を決定的な順序へ並べ替える。
+// 各セルを「小文字化した列名 \x1e 正規化値」に畳んでから列名でソートし、
+// 列と値の対応を保ったまま行キーを作る（値だけを並べると列対応が失われるため）。
+func sortRowsCanonical(rows []map[string]any) []map[string]any {
+	out := append([]map[string]any(nil), rows...)
+	key := func(r map[string]any) string {
+		parts := make([]string, 0, len(r))
+		for k, v := range r {
+			parts = append(parts, strings.ToLower(k)+"\x1e"+normalizeValue(v))
+		}
+		slices.Sort(parts)
+		return strings.Join(parts, "\x1d")
+	}
+	slices.SortFunc(out, func(a, b map[string]any) int { return strings.Compare(key(a), key(b)) })
+	return out
+}
+
+func (u *JudgeUsecase) Judge(req JudgeRequest, expectedJSON string, hint string, orderSensitive bool) JudgeResponse {
 	var expected []map[string]any
 	if err := json.Unmarshal([]byte(expectedJSON), &expected); err != nil {
 		return JudgeResponse{IsCorrect: false, Message: "採点エラーが発生しました"}
@@ -52,8 +69,16 @@ func (u *JudgeUsecase) Judge(req JudgeRequest, expectedJSON string, hint string)
 		}
 	}
 
+	// 正解SQLがトップレベル ORDER BY を持たない問題は行順を採点に含めない。
+	// 期待・実際の双方を同じ規則で並べ替えてから位置比較する。
+	actual := req.ResultRows
+	if !orderSensitive {
+		expected = sortRowsCanonical(expected)
+		actual = sortRowsCanonical(actual)
+	}
+
 	for i, expRow := range expected {
-		actRow := req.ResultRows[i]
+		actRow := actual[i]
 
 		// カラム名は大文字・小文字を区別せずに照合する
 		actByLower := make(map[string]any, len(actRow))

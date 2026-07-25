@@ -1025,6 +1025,33 @@ function validateProblems(generated) {
   }
 }
 
+// 括弧の深さ0（トップレベル）にある ORDER BY のみを検出する。
+// OVER (ORDER BY ...) や CTE 内・サブクエリ内の ORDER BY は出力行順を決めないため除外する。
+// 文字列リテラル（'...'、''はエスケープ）と -- / * * / コメントは走査対象から除く。
+function hasTopLevelOrderBy(sql) {
+  let depth = 0, inStr = false;
+  for (let i = 0; i < sql.length; i++) {
+    const c = sql[i];
+    if (inStr) {
+      if (c === "'") {
+        if (sql[i + 1] === "'") { i++; continue; } // '' はエスケープ
+        inStr = false;
+      }
+      continue;
+    }
+    if (c === "'") { inStr = true; continue; }
+    if (c === "-" && sql[i + 1] === "-") { while (i < sql.length && sql[i] !== "\n") i++; continue; }
+    if (c === "/" && sql[i + 1] === "*") { i += 2; while (i < sql.length && !(sql[i] === "*" && sql[i + 1] === "/")) i++; i++; continue; }
+    if (c === "(") { depth++; continue; }
+    if (c === ")") { depth--; continue; }
+    if (depth === 0 && (c === "o" || c === "O")) {
+      const before = i === 0 ? " " : sql[i - 1];
+      if (/\W/.test(before) && /^order\s+by\b/i.test(sql.slice(i))) return true;
+    }
+  }
+  return false;
+}
+
 async function main() {
   const SQL = await initSqlJs();
   const out = [];
@@ -1129,6 +1156,30 @@ async function main() {
   const updateDest = path.join(__dirname, "../../backend/migrations/004_populate_mobile_answers.sql");
   fs.writeFileSync(updateDest, updateOut.join("\n"));
   console.log(`📄 ${updateDest} を出力しました（${mobileUpdates.length}問）`);
+
+  // 採点の行順依存フラグ。トップレベル ORDER BY を持たない問題は順序非依存（多重集合比較）にする。
+  // 002 の INSERT には列を足さず（マイグレーション順序を崩さないため）、既存行への UPDATE として反映する。
+  const orderInsensitive = P.filter((p) => !hasTopLevelOrderBy(p.sql)).map((p) => p.id);
+  const osOut = [
+    `-- expected_results.order_sensitive の設定`,
+    `-- 正解SQLがトップレベル ORDER BY を持つ問題のみ行順を厳密採点する（デフォルト true）。`,
+    `-- ORDER BY 未指定の問題は行順非依存（false）にして、利用者が ORDER BY を付けても誤判定しないようにする。`,
+    ``,
+    `ALTER TABLE expected_results ADD COLUMN IF NOT EXISTS order_sensitive boolean NOT NULL DEFAULT true;`,
+    ``,
+    `UPDATE expected_results SET order_sensitive = false WHERE problem_id IN (${orderInsensitive.join(", ")});`,
+    ``,
+  ];
+  const osDest = path.join(__dirname, "../../backend/migrations/005_set_order_sensitive.sql");
+  fs.writeFileSync(osDest, osOut.join("\n"));
+  console.log(`📄 ${osDest} を出力しました（順序非依存 ${orderInsensitive.length}問）`);
+
+  // 全70問の判定を一覧出力（目視確認用）
+  console.log("\n=== order_sensitive 判定一覧（全70問）===");
+  for (const p of P) {
+    const os = hasTopLevelOrderBy(p.sql);
+    console.log(`Lv.${String(p.id).padStart(2)} cat${p.cat} order_sensitive=${os ? "true " : "false"}  ${p.sql.slice(0, 70)}`);
+  }
 
   validateProblems(generated);
 }
