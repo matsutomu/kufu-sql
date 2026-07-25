@@ -127,3 +127,59 @@ func TestJudge_WrongValue(t *testing.T) {
 	assert.False(t, res.IsCorrect)
 	assert.Contains(t, res.Message, "値が異なります")
 }
+
+// 番人（常に緑であるべき）: 集計値の "1.5" と "1.50" は一致する。
+// commit #3 で normalizeValue を数値正規化が効かない方向へ変えてしまった場合に、これが落ちて気づける。
+func TestJudge_NumericNormalization_Guardian(t *testing.T) {
+	u := NewJudgeUsecase()
+	req := JudgeRequest{
+		ProblemID:  11,
+		ResultRows: []map[string]any{{"avg": "1.5"}},
+	}
+	expected := `[{"avg":"1.50"}]`
+	res := u.Judge(req, expected, "ヒント", true)
+	assert.True(t, res.IsCorrect)
+}
+
+// sortRowsCanonical のキー衝突確認: 重複行を含む order_sensitive=false の結果でも、
+// 並べ替えて正しく正解判定される（同一キーが複数あっても多重集合として一致する）。
+func TestJudge_OrderInsensitive_DuplicateRows(t *testing.T) {
+	u := NewJudgeUsecase()
+	req := JudgeRequest{
+		ProblemID: 2,
+		ResultRows: []map[string]any{
+			{"industry": "金融"},
+			{"industry": "IT"},
+			{"industry": "IT"},
+		},
+	}
+	expected := `[{"industry":"IT"},{"industry":"IT"},{"industry":"金融"}]`
+	res := u.Judge(req, expected, "ヒント", false)
+	assert.True(t, res.IsCorrect)
+}
+
+// 【commit #2 で緑化】列名が一致せず値がスワップしている場合は不正解であるべき。
+// 現状は列名不一致時の救済（値の多重集合比較）により誤って正解になる（偽陽性）ため、いまは失敗する。
+func TestJudge_ColumnSwap_IsWrong(t *testing.T) {
+	u := NewJudgeUsecase()
+	req := JudgeRequest{
+		ProblemID:  15,
+		ResultRows: []map[string]any{{"a": "99", "b": "10"}},
+	}
+	expected := `[{"min_v":"10","max_v":"99"}]`
+	res := u.Judge(req, expected, "ヒント", true)
+	assert.False(t, res.IsCorrect)
+}
+
+// 【commit #3 で緑化】先頭ゼロの識別子は数値化せず、"0012" と "12" は不一致であるべき。
+// 現状は normalizeValue が数値化するため誤って正解になる（偽陽性）ため、いまは失敗する。
+func TestJudge_LeadingZeroNotNumericized(t *testing.T) {
+	u := NewJudgeUsecase()
+	req := JudgeRequest{
+		ProblemID:  1,
+		ResultRows: []map[string]any{{"code": "12"}},
+	}
+	expected := `[{"code":"0012"}]`
+	res := u.Judge(req, expected, "ヒント", true)
+	assert.False(t, res.IsCorrect)
+}
