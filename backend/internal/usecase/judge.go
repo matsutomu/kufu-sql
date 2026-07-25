@@ -115,9 +115,11 @@ func (u *JudgeUsecase) Judge(req JudgeRequest, expectedJSON string, hint string,
 					leftover = append(leftover, normalizeValue(v))
 				}
 			}
-			slices.Sort(unmatchedVals)
-			slices.Sort(leftover)
-			if !slices.Equal(unmatchedVals, leftover) {
+			// 折衷案: 救済（名前で対応が取れない列を値だけで照合する）は、
+			// 期待側・実結果側とも名前不一致がちょうど1列のときに限る。
+			// COUNT(*) と COUNT(id) のようなエイリアス差1列は引き続き吸収しつつ、
+			// 2列以上が絡む場合は列と値の対応が定まらず値スワップを見逃す（偽陽性）ため不正解にする。
+			if len(unmatchedKeys) != 1 || len(leftover) != 1 || unmatchedVals[0] != leftover[0] {
 				return JudgeResponse{
 					IsCorrect: false,
 					Message:   fmt.Sprintf("値が異なります（カラム: %s）", strings.Join(unmatchedKeys, ", ")),

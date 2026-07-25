@@ -171,6 +171,31 @@ func TestJudge_ColumnSwap_IsWrong(t *testing.T) {
 	assert.False(t, res.IsCorrect)
 }
 
+// 救済維持: 名前不一致が1列だけ（COUNT(*) vs COUNT(id)）なら引き続き正解になる。
+func TestJudge_AliasRescue_OneColumn_StillCorrect(t *testing.T) {
+	u := NewJudgeUsecase()
+	req := JudgeRequest{
+		ProblemID:  11,
+		ResultRows: []map[string]any{{"count(id)": "3"}},
+	}
+	expected := `[{"COUNT(*)":"3"}]`
+	res := u.Judge(req, expected, "ヒント", true)
+	assert.True(t, res.IsCorrect)
+}
+
+// 3列で1列だけ名前が違う場合: 残り2列が名前一致すれば U=L=1 となり救済が働く（正解）。
+// 判定基準が「総列数」ではなく「名前不一致の列数」であることを確認する。
+func TestJudge_ThreeColumns_OneNameDiffers(t *testing.T) {
+	u := NewJudgeUsecase()
+	req := JudgeRequest{
+		ProblemID:  16,
+		ResultRows: []map[string]any{{"department": "営業", "region": "東", "count(id)": "2"}},
+	}
+	expected := `[{"department":"営業","region":"東","COUNT(*)":"2"}]`
+	res := u.Judge(req, expected, "ヒント", true)
+	assert.True(t, res.IsCorrect)
+}
+
 // 【commit #3 で緑化】先頭ゼロの識別子は数値化せず、"0012" と "12" は不一致であるべき。
 // 現状は normalizeValue が数値化するため誤って正解になる（偽陽性）ため、いまは失敗する。
 func TestJudge_LeadingZeroNotNumericized(t *testing.T) {
