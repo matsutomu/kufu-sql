@@ -30,12 +30,50 @@ func NewJudgeUsecase() *JudgeUsecase {
 
 // normalizeValue は値を比較用の文字列へ正規化する。
 // 数値は "410000.0" と "410000" のような表記ゆれを同一視する。
+// ただし数値化すると情報が失われる文字列（先頭ゼロの識別子・巨大整数）はそのまま扱う。
 func normalizeValue(v any) string {
 	s := fmt.Sprintf("%v", v)
-	if f, err := strconv.ParseFloat(strings.TrimSpace(s), 64); err == nil {
+	t := strings.TrimSpace(s)
+	if keepAsString(t) {
+		return s
+	}
+	if f, err := strconv.ParseFloat(t, 64); err == nil {
 		return strconv.FormatFloat(f, 'f', -1, 64)
 	}
 	return s
+}
+
+// keepAsString は、数値正規化から除外すべき文字列を判定する（文字列ベースのまま扱う）。
+//   - 先頭ゼロの整数列（"0012"、"-0012"）: 郵便番号や商品コード等の識別子とみなす。
+//     "0.5"（小数）や "0"（1桁）は対象外で、通常どおり数値化する。
+//   - 16桁以上の整数: float64（仮数部53bit ≒ 2^53）で精度が落ち、別のIDが同値化するのを防ぐ。
+func keepAsString(t string) bool {
+	body := t
+	if len(body) > 0 && (body[0] == '+' || body[0] == '-') {
+		body = body[1:]
+	}
+	if !isAllDigits(body) { // 小数点・指数・非数字を含むものは対象外（"0.5" 等は数値化する）
+		return false
+	}
+	if len(body) >= 2 && body[0] == '0' { // 先頭ゼロの整数列（"0012"）
+		return true
+	}
+	if len(body) >= 16 { // 16桁以上の整数
+		return true
+	}
+	return false
+}
+
+func isAllDigits(s string) bool {
+	if s == "" {
+		return false
+	}
+	for i := 0; i < len(s); i++ {
+		if s[i] < '0' || s[i] > '9' {
+			return false
+		}
+	}
+	return true
 }
 
 // sortRowsCanonical は行順非依存の採点用に、行を決定的な順序へ並べ替える。
