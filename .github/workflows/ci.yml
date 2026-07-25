@@ -43,7 +43,7 @@ jobs:
       - name: Build frontend
         working-directory: ./frontend
         run: |
-          npm install
+          npm ci
           npm run build
 
       - name: Configure AWS credentials
@@ -64,6 +64,24 @@ jobs:
           # 時間変更が1日キャッシュされないようCache-Controlを短め（300秒）に設定して上書きする
           aws s3 cp frontend/dist/service-hours.json "s3://${{ secrets.S3_BUCKET_NAME }}/service-hours.json" \
             --cache-control "max-age=300" --content-type "application/json"
+
+          # sql.js vendorアセットはパスにバージョン(1.14.1)を含み実質不変のため長期キャッシュ(immutable)。
+          # .wasmはContent-Typeをapplication/wasmで明示する（s3 syncのMIME自動推定に依存させない。
+          #  推定はランナーのAWS CLI/Python/mime.typesに左右され、外れるとWASMのstreaming compileが失敗する）
+          aws s3 cp frontend/dist/vendor/sql.js/1.14.1/sql-wasm.wasm \
+            "s3://${{ secrets.S3_BUCKET_NAME }}/vendor/sql.js/1.14.1/sql-wasm.wasm" \
+            --content-type "application/wasm" \
+            --cache-control "public, max-age=31536000, immutable"
+          aws s3 cp frontend/dist/vendor/sql.js/1.14.1/sql-wasm.js \
+            "s3://${{ secrets.S3_BUCKET_NAME }}/vendor/sql.js/1.14.1/sql-wasm.js" \
+            --content-type "text/javascript" \
+            --cache-control "public, max-age=31536000, immutable"
+
+          # index.htmlは常に最新のvendorパスを指す起点のため短命キャッシュにする
+          aws s3 cp frontend/dist/index.html \
+            "s3://${{ secrets.S3_BUCKET_NAME }}/index.html" \
+            --content-type "text/html" \
+            --cache-control "public, max-age=60, must-revalidate"
 
       - name: Invalidate CloudFront cache
         run: |
