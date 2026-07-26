@@ -46,7 +46,9 @@ Qiita記事への批評をきっかけに、「自分が説明できないコー
       - 版文字列6箇所: package.json / vendorディレクトリ名 / index.html /
         useSqlJs.ts / ci.yml のS3パス / NOTICE.md 見出し
       - ハッシュ: vendor 2ファイルの sha384＋sql-wasm.js の sha512(cdnjs SRI)
-- [ ] STEP 6 検証手順書（ローカル確認・cdnjs通信消滅確認・CloudFront無効化）
+- [x] STEP 6 検証手順書 → docs/STEP6_deploy_runbook.md
+      （ローカル確認・デプロイ順序・本番確認・キャッシュ無効化・ロールバック）
+      ※ 005 は main へマージする前に手動適用すること（順序を誤ると本番が500）
 - [ ] main へマージしてデプロイ
 - [ ] 修正内容の告知（Lv.1〜4 で正解が弾かれていた件）
 
