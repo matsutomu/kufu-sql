@@ -6,19 +6,21 @@
 
 // 括弧の深さ0（トップレベル）にある ORDER BY のみを検出する。
 // OVER (ORDER BY ...) や CTE 内・サブクエリ内の ORDER BY は出力行順を決めないため除外する。
-// 文字列リテラル（'...'、''はエスケープ）と -- / * * / コメントは走査対象から除く。
+// 引用（'文字列リテラル' と "識別子"。いずれも同じ引用符の2連続がエスケープ）と
+// -- / * * / コメントは走査対象から除く。引用の中身を読み飛ばさないと、
+// 中に含まれる括弧を数えてしまい depth がずれる（= ORDER BY の見逃し・誤検出になる）。
 function hasTopLevelOrderBy(sql) {
-  let depth = 0, inStr = false;
+  let depth = 0, quote = null; // quote: 引用中なら閉じ文字（' または "）、引用外なら null
   for (let i = 0; i < sql.length; i++) {
     const c = sql[i];
-    if (inStr) {
-      if (c === "'") {
-        if (sql[i + 1] === "'") { i++; continue; } // '' はエスケープ
-        inStr = false;
+    if (quote) {
+      if (c === quote) {
+        if (sql[i + 1] === quote) { i++; continue; } // '' / "" はエスケープ
+        quote = null;
       }
       continue;
     }
-    if (c === "'") { inStr = true; continue; }
+    if (c === "'" || c === '"') { quote = c; continue; }
     if (c === "-" && sql[i + 1] === "-") { while (i < sql.length && sql[i] !== "\n") i++; continue; }
     if (c === "/" && sql[i + 1] === "*") { i += 2; while (i < sql.length && !(sql[i] === "*" && sql[i + 1] === "/")) i++; i++; continue; }
     if (c === "(") { depth++; continue; }

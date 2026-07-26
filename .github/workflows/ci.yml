@@ -14,10 +14,22 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.22'
-      - name: Run tests
+          # go.mod の go ディレクティブ（現在 1.26.4）に追従させる。
+          # ここを固定値にしていると go.mod を上げたときに CI だけ古い Go で落ちる。
+          go-version-file: backend/go.mod
+      - name: Run Go tests
         working-directory: ./backend
         run: go test ./... -v
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22' # node --test のグロブ指定は 22 以降
+      - name: Run frontend script tests
+        # scripts/ 配下の判定ロジック（hasTopLevelOrderBy 等）の単体テスト。
+        # Node標準テストランナーのみで動くため npm ci は不要。
+        working-directory: ./frontend
+        run: npm test
 
   deploy:
     needs: test
@@ -29,7 +41,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.22'
+          go-version-file: backend/go.mod
 
       - name: Build ARM64 binary
         working-directory: ./backend

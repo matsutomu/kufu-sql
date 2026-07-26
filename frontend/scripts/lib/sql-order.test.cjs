@@ -115,16 +115,23 @@ test("文字列の先頭が ORDER BY でも検出できる（i === 0 の境界�
   assert.equal(hasTopLevelOrderBy("ORDER BY id"), true);
 });
 
-// --- 既知の限界 -------------------------------------------------
-// 二重引用符の識別子（"col(x" のように括弧を含むもの）を読み飛ばしていないため、
-// 括弧の深さ計算が狂う。単引用符と同じ扱いを足せば直るが、
-// 現在の70問の answer_sql に二重引用符は1件も無く実害が無いため、
-// 挙動を変えずに「今こうなっている」ことをテストとして固定しておく。
-// 将来 "..." を使う問題を追加するときは、ここが RED になるので気づける。
-test("【既知の限界】二重引用符内の開き括弧で深さがずれ、トップレベル ORDER BY を見逃す", () => {
-  assert.equal(hasTopLevelOrderBy('SELECT "col(x" FROM t ORDER BY id;'), false); // 本来は true
+// --- 二重引用符の識別子（単引用符と対称に読み飛ばす）-------------
+test("二重引用符の識別子内の開き括弧で深さがずれない", () => {
+  assert.equal(hasTopLevelOrderBy('SELECT "col(x" FROM t ORDER BY id;'), true);
 });
 
-test("【既知の限界】二重引用符内の閉じ括弧で深さがずれ、サブクエリ内 ORDER BY を誤検出する", () => {
-  assert.equal(hasTopLevelOrderBy('SELECT * FROM (SELECT "c)x" FROM t ORDER BY id) y;'), true); // 本来は false
+test("二重引用符の識別子内の閉じ括弧で深さがずれない（サブクエリ内 ORDER BY を誤検出しない）", () => {
+  assert.equal(hasTopLevelOrderBy('SELECT * FROM (SELECT "c)x" FROM t ORDER BY id) y;'), false);
+});
+
+test('二重引用符のエスケープ（""）をまたいでも深さがずれない', () => {
+  assert.equal(hasTopLevelOrderBy('SELECT "col""x(" FROM t ORDER BY id;'), true);
+});
+
+test("二重引用符の識別子内の order by は ORDER BY と誤認しない", () => {
+  assert.equal(hasTopLevelOrderBy('SELECT "order by" FROM t;'), false);
+});
+
+test("単引用符と二重引用符が入れ子に見えても混同しない", () => {
+  assert.equal(hasTopLevelOrderBy(`SELECT "a'b(" FROM t WHERE x = 'c"d)' ORDER BY id;`), true);
 });
