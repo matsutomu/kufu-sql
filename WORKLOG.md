@@ -31,7 +31,7 @@ Qiita記事への批評をきっかけに、「自分が説明できないコー
 
 ## 残作業
 
-- [ ] #4a hasTopLevelOrderBy のテスト（唯一テストの無い判定ロジック）
+- [x] #4a hasTopLevelOrderBy のテスト（node --test / 追加依存なし・22件）
 - [ ] #4b 70問の testdata 化（gen_problems.cjs が all.json を出力）
 - [ ] #4c handler の配線テスト（internal/handler は現在 no test files）
 - [ ] #5 版文字列4箇所の一致検証＋vendor の sha384 照合
