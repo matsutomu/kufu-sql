@@ -32,7 +32,13 @@ Qiita記事への批評をきっかけに、「自分が説明できないコー
 ## 残作業
 
 - [x] #4a hasTopLevelOrderBy のテスト（node --test / 追加依存なし・22件）
-- [ ] #4b 70問の testdata 化（gen_problems.cjs が all.json を出力）
+- [x] #4b 70問の testdata 化（gen_problems.cjs が all.json を出力）
+      - backend/internal/usecase/testdata/all.json に answer_sql / result_json /
+        order_sensitive を出力。Go側で全70問を採点にかけて検証する
+      - testdata の陳腐化検知は「生成元スクリプトの SHA-256 を all.json に埋め、
+        Goテストで照合」。CIでの sql.js 実行は不要（go test ./... に含まれる）
+      - sql.js の版は生成側（npm）と配信側（public/vendor のディレクトリ名）の
+        両方を all.json に記録し、一致をGoテストで検証（版ズレの再発防止）
 - [ ] #4c handler の配線テスト（internal/handler は現在 no test files）
 - [ ] #5 版文字列4箇所の一致検証＋vendor の sha384 照合
 - [ ] STEP 6 検証手順書（ローカル確認・cdnjs通信消滅確認・CloudFront無効化）

@@ -2,9 +2,11 @@
  * Kufu Cloud 問題セット生成スクリプト
  * 正解SQLをフロントと同じ sql.js で実行して result_json を生成し、
  * backend/migrations/002_kufu_cloud_problems.sql を出力する。
+ * あわせて Goの採点テスト用の testdata（backend/internal/usecase/testdata/all.json）も出力する。
  */
 const path = require("path");
 const fs = require("fs");
+const crypto = require("crypto");
 const initSqlJs = require("sql.js");
 // 行順依存判定。単体テスト（lib/sql-order.test.cjs）を持たせるため別モジュールに切り出している。
 const { hasTopLevelOrderBy } = require("./lib/sql-order.cjs");
@@ -1047,8 +1049,129 @@ function assertNoBracketIdentifiers() {
   process.exit(1);
 }
 
+// Go側のテスト（judge_testdata_test.go）は、testdata の order_sensitive が answer_sql の内容と
+// 整合しているかを「answer_sql に 'ORDER BY' という部分文字列があるか」だけで確認する。
+// hasTopLevelOrderBy をGoに再実装すると2つの実装がずれるため、Go側はあえて単純な判定にしてある。
+// その単純な判定が成立するのは「トップレベル以外に ORDER BY が現れる問題が無い」間だけ。
+// OVER (ORDER BY ...) やサブクエリ内だけに ORDER BY を持つ問題（＝トップレベル判定は false だが
+// 部分文字列は見つかる）が入ると、Go側は嘘の不一致を報告する。
+// 現在の70問では両者が一致しているので、その前提が崩れた時点で生成を止めて気づけるようにする。
+function assertOrderBySubstringAgreesWithTopLevel() {
+  const offenders = P.filter((p) => hasTopLevelOrderBy(p.sql) !== containsOrderByText(p.sql));
+  if (offenders.length === 0) return;
+  console.error(
+    `\n❌ order_sensitive の判定とGoテスト側の単純判定（'ORDER BY' の部分文字列）が食い違う問題があります。\n` +
+      `   対処: Goテスト側の判定（backend/internal/usecase/judge_testdata_test.go の\n` +
+      `         containsOrderBy）を見直すか、該当問題を除外リストに入れてください。`
+  );
+  for (const p of offenders) {
+    console.error(
+      `   - Lv.${p.id} ${p.title}: トップレベル=${hasTopLevelOrderBy(p.sql)} / 部分文字列=${containsOrderByText(p.sql)}`
+    );
+  }
+  process.exit(1);
+}
+
+// Go側（strings.Contains(strings.ToUpper(sql), "ORDER BY")）と完全に同じ判定にする。
+// 正規表現にすると「ORDER と BY の間の空白が複数」等でGoと差が出るため、あえて部分文字列で書く。
+function containsOrderByText(sql) {
+  return sql.toUpperCase().includes("ORDER BY");
+}
+
+// testdata/all.json の生成元となるファイル群（リポジトリルートからの相対パス）。
+// このハッシュをGoテストが照合して「生成物がスクリプトの現状と同期しているか」を検知する。
+const GENERATOR_SOURCES = [
+  "frontend/scripts/gen_problems.cjs",
+  "frontend/scripts/lib/sql-order.cjs",
+];
+
+const REPO_ROOT = path.join(__dirname, "../..");
+
+// 実際に読み込まれた sql.js の版（package.json の宣言ではなく node_modules の実体）。
+// require("sql.js/package.json") は exports で塞がれているため fs で直接読む。
+function installedSqlJsVersion() {
+  const pkg = path.join(__dirname, "../node_modules/sql.js/package.json");
+  return JSON.parse(fs.readFileSync(pkg, "utf8")).version;
+}
+
+// ブラウザが実際に読み込む sql.js は public/vendor 配下の実ファイルで、npm の sql.js とは別系統。
+// 生成側（npm）と配信側（vendor）が別々に版を決められる構造そのものが、
+// 「1.14.1 で result_json を作り、1.10.2 で実行していた」版ズレの原因だった。
+// ここで配信側の版（ディレクトリ名）を読み、生成側と一致しなければ生成を止める。
+function vendorSqlJsVersion() {
+  const dir = path.join(__dirname, "../public/vendor/sql.js");
+  const dirs = fs
+    .readdirSync(dir, { withFileTypes: true })
+    .filter((e) => e.isDirectory())
+    .map((e) => e.name);
+  if (dirs.length !== 1) {
+    console.error(
+      `\n❌ ${dir} 配下のバージョンディレクトリが1つではありません（${dirs.join(", ") || "なし"}）。\n` +
+        `   配信される版を一意に決められないため生成を中止します。\n` +
+        `   版を上げる途中なら、古いディレクトリを削除してから再実行してください。`
+    );
+    process.exit(1);
+  }
+  return dirs[0];
+}
+
+function assertSqlJsVersionsMatch() {
+  const npmVersion = installedSqlJsVersion();
+  const vendorVersion = vendorSqlJsVersion();
+  if (npmVersion === vendorVersion) return;
+  console.error(
+    `\n❌ sql.js の版が生成側と配信側で一致しません。\n` +
+      `   生成側（node_modules/sql.js）: ${npmVersion}\n` +
+      `   配信側（public/vendor/sql.js/）: ${vendorVersion}\n` +
+      `   この状態で生成した result_json は、ブラウザの実行結果と一致する保証がありません。\n` +
+      `   両方を揃えてから再実行してください（手順は public/vendor/sql.js/*/NOTICE.md）。`
+  );
+  process.exit(1);
+}
+
+function sha256OfFile(relPath) {
+  const buf = fs.readFileSync(path.join(REPO_ROOT, relPath));
+  return crypto.createHash("sha256").update(buf).digest("hex");
+}
+
+// Goの採点テスト用 testdata。DBに入る値（answer_sql / result_json / order_sensitive）と
+// 同じものを、同じ生成経路で書き出す。
+function writeTestdata(generated) {
+  const sourceSha256 = {};
+  for (const f of GENERATOR_SOURCES) sourceSha256[f] = sha256OfFile(f);
+
+  const doc = {
+    note:
+      "frontend/scripts/gen_problems.cjs が生成。手で編集しないこと（frontend で npm run gen を実行して再生成する）。",
+    generator: {
+      script: "frontend/scripts/gen_problems.cjs",
+      // result_json を生成した sql.js（=SQLite）の版。node_modules の実体を読む。
+      sqljs_version: installedSqlJsVersion(),
+      // ブラウザが実際に読み込む版（public/vendor/sql.js/ 配下のディレクトリ名）。
+      // 生成側（上）と配信側（これ）は別系統に管理されているため、並べて記録して
+      // Goテスト（TestTestdata_SqlJsVersionMatchesVendor）で一致を検証する。
+      vendor_sqljs_version: vendorSqlJsVersion(),
+      source_sha256: sourceSha256,
+    },
+    problems: generated.map((g) => ({
+      id: g.id,
+      title: g.title,
+      answer_sql: g.sql,
+      order_sensitive: hasTopLevelOrderBy(g.sql),
+      result_json: g.resultJson,
+    })),
+  };
+
+  const dest = path.join(REPO_ROOT, "backend/internal/usecase/testdata/all.json");
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  fs.writeFileSync(dest, JSON.stringify(doc, null, 2) + "\n");
+  console.log(`📄 ${dest} を出力しました（${doc.problems.length}問）`);
+}
+
 async function main() {
   assertNoBracketIdentifiers();
+  assertOrderBySubstringAgreesWithTopLevel();
+  assertSqlJsVersionsMatch();
   const SQL = await initSqlJs();
   const out = [];
   out.push(`-- Kufu Cloud 問題セット（Lv.1〜70）`);
@@ -1098,7 +1221,7 @@ async function main() {
 
     sortCounters[p.cat] = (sortCounters[p.cat] ?? 0) + 1;
     const resultJson = JSON.stringify(rows);
-    generated.push({ id: p.id, cat: p.cat, diff: p.diff, hint: p.hint, sql: p.sql, resultJson });
+    generated.push({ id: p.id, cat: p.cat, diff: p.diff, title: p.title, hint: p.hint, sql: p.sql, resultJson });
 
     let sqlTemplateVal = "NULL";
     let blanksVal = "NULL";
@@ -1169,6 +1292,8 @@ async function main() {
   const osDest = path.join(__dirname, "../../backend/migrations/005_set_order_sensitive.sql");
   fs.writeFileSync(osDest, osOut.join("\n"));
   console.log(`📄 ${osDest} を出力しました（順序非依存 ${orderInsensitive.length}問）`);
+
+  writeTestdata(generated);
 
   // 全70問の判定を一覧出力（目視確認用）
   console.log("\n=== order_sensitive 判定一覧（全70問）===");
