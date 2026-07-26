@@ -135,3 +135,20 @@ test("二重引用符の識別子内の order by は ORDER BY と誤認しない
 test("単引用符と二重引用符が入れ子に見えても混同しない", () => {
   assert.equal(hasTopLevelOrderBy(`SELECT "a'b(" FROM t WHERE x = 'c"d)' ORDER BY id;`), true);
 });
+
+// --- バッククォートの識別子（MySQL互換。SQLiteも受け付ける）------
+test("バッククォート識別子内の開き括弧で深さがずれない", () => {
+  assert.equal(hasTopLevelOrderBy("SELECT `col(x` FROM t ORDER BY id;"), true);
+});
+
+test("バッククォート識別子内の閉じ括弧で深さがずれない（サブクエリ内 ORDER BY を誤検出しない）", () => {
+  assert.equal(hasTopLevelOrderBy("SELECT * FROM (SELECT `c)x` FROM t ORDER BY id) y;"), false);
+});
+
+test("バッククォートのエスケープ（``）をまたいでも深さがずれない", () => {
+  assert.equal(hasTopLevelOrderBy("SELECT `col``x(` FROM t ORDER BY id;"), true);
+});
+
+test("バッククォート識別子内の order by は ORDER BY と誤認しない", () => {
+  assert.equal(hasTopLevelOrderBy("SELECT `order by` FROM t;"), false);
+});

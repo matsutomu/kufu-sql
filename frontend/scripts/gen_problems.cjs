@@ -1027,7 +1027,28 @@ function validateProblems(generated) {
   }
 }
 
+// hasTopLevelOrderBy は角括弧の識別子（[col(x] / MSSQL互換。SQLiteも受け付ける）を
+// 引用として読み飛ばせない。'' / "" / `` と違い [ ] はエスケープ規則が対称でなく、
+// 同じ処理に載らないため。中に括弧を含む角括弧識別子が現れると depth がずれ、
+// order_sensitive を取り違える（＝採点が壊れる）。
+// 「今は該当が無い」ことに頼らず、該当する問題が入った時点で生成を止める。
+function assertNoBracketIdentifiers() {
+  const offenders = P.filter((p) => p.sql.includes("["));
+  if (offenders.length === 0) return;
+  console.error(
+    `\n❌ hasTopLevelOrderBy は角括弧識別子（[...]）に未対応です。\n` +
+      `   該当する answer_sql があると order_sensitive を誤判定するため生成を中止します。\n` +
+      `   対処: 角括弧をやめて "..." か \`...\` を使うか、\n` +
+      `         frontend/scripts/lib/sql-order.cjs に [ ] の読み飛ばしを実装してください。`
+  );
+  for (const p of offenders) {
+    console.error(`   - Lv.${p.id} ${p.title}: ${p.sql}`);
+  }
+  process.exit(1);
+}
+
 async function main() {
+  assertNoBracketIdentifiers();
   const SQL = await initSqlJs();
   const out = [];
   out.push(`-- Kufu Cloud 問題セット（Lv.1〜70）`);

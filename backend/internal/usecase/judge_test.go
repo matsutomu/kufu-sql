@@ -158,8 +158,8 @@ func TestJudge_OrderInsensitive_DuplicateRows(t *testing.T) {
 	assert.True(t, res.IsCorrect)
 }
 
-// 【commit #2 で緑化】列名が一致せず値がスワップしている場合は不正解であるべき。
-// 現状は列名不一致時の救済（値の多重集合比較）により誤って正解になる（偽陽性）ため、いまは失敗する。
+// 列名が一致せず値がスワップしている場合は不正解（commit 2313729 で緑化済み）。
+// 救済を「名前不一致がちょうど1列」に限定したことで、この偽陽性を塞いでいる。
 func TestJudge_ColumnSwap_IsWrong(t *testing.T) {
 	u := NewJudgeUsecase()
 	req := JudgeRequest{
@@ -196,7 +196,7 @@ func TestJudge_ThreeColumns_OneNameDiffers(t *testing.T) {
 	assert.True(t, res.IsCorrect)
 }
 
-// 【commit #3 で緑化】先頭ゼロの識別子は数値化せず、"0012" と "12" は不一致であるべき。
+// 先頭ゼロの識別子は数値化せず、"0012" と "12" は不一致（commit d0d8298 で緑化済み）。
 func TestJudge_LeadingZeroNotNumericized(t *testing.T) {
 	u := NewJudgeUsecase()
 	req := JudgeRequest{
