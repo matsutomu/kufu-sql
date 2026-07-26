@@ -310,14 +310,27 @@ git status --short          # 確認: 何も出力されない
    履歴を書き換えると既存の参照とズレる。マージコミットなら書き換え不要。
 4. ロールバックは `git revert -m 1 <マージコミット>` の1コマンドで済む（§6.1）。
 
-まずPRでCIを緑にしてからマージする（PRでは test ジョブのみ動き、deploy は走らない）。
+まずCIを緑にしてからマージする。`on.push.branches` に `feature/**` を含めているので、
+**PRを開かなくてもブランチへの push で test ジョブが走る**（deploy は main への push のみ）。
 
 ```bash
-git push -u origin feature/sqljs-judge-fixes
-gh pr create --base main --title "fix: sql.js自前ホスティングと採点ロジック修正" \
-  --body "詳細は WORKLOG.md を参照。DBマイグレーション005の手動適用が必要（マージ前に適用）。"
-gh pr checks --watch      # 確認: test ジョブが success
+git push origin feature/sqljs-judge-fixes
+open "https://github.com/matsutomu/kufu-sql/actions?query=branch%3Afeature%2Fsqljs-judge-fixes"
 ```
+
+確認: run が1件作られ、`test` ジョブの6ステップ（checkout / Set up Go / Run Go tests /
+Set up Node.js / Run frontend script tests / Check sql.js version consistency）がすべて緑。
+`deploy` ジョブは**そもそも作られない**（`if` で除外されるため skipped 表示になる）。
+
+PRも開く場合（レビュー履歴を残したいとき。CIの内容は同じ）:
+
+```bash
+open "https://github.com/matsutomu/kufu-sql/compare/main...feature/sqljs-judge-fixes?expand=1"
+```
+
+> `gh` CLI は未インストールのため、この手順書ではブラウザ操作で書いている。
+> 入れる場合は `brew install gh` → `gh auth login` 後に
+> `gh pr create` / `gh pr checks --watch` / `gh run watch` が使える。
 
 **マージはまだ実行しない。次の 2.2 を先に済ませる。**
 
@@ -472,12 +485,24 @@ git checkout main
 git pull
 git merge --no-ff feature/sqljs-judge-fixes    # エディタが開く。既定のメッセージで良い
 git push origin main
-gh run watch                                    # デプロイの進行を追う
+# デプロイの進行を追う（Actionsタブ。main への push なので deploy ジョブが動く）
+open "https://github.com/matsutomu/kufu-sql/actions?query=branch%3Amain"
 ```
 
 ### 2.8 CI/CD が自動でやる範囲 / 手動が必要な範囲
 
-`main` への push で `deploy` ジョブが**自動実行する**こと（`.github/workflows/ci.yml`）:
+どのイベントで何が動くか（`.github/workflows/ci.yml` の `on` と `deploy.if`）:
+
+| イベント | test | deploy |
+|---|---|---|
+| `main` への push | 実行 | **実行**（`github.event_name == 'push' && github.ref == 'refs/heads/main'`） |
+| `feature/**` への push | 実行 | 実行されない |
+| `main` 向けPR（作成・更新） | 実行 | 実行されない（PRの `github.ref` は `refs/pull/<番号>/merge`） |
+
+test ジョブには `if` が無く、イベントによる分岐も無いので、**PRでもブランチpushでも
+main pushでも同じ6ステップが同じ順で実行される**。
+
+`main` への push で `deploy` ジョブが**自動実行する**こと:
 
 | 内容 | 補足 |
 |---|---|
@@ -693,7 +718,7 @@ Lv.1 を正解した状態でページをリロード → サイドバーの Lv.
 | 症状 | 疑う場所 | 確認方法 |
 |---|---|---|
 | 問題を開くと画面が出ない／採点で失敗する | 005 未適用のまま新バイナリが動いている | EC2で `sudo journalctl -u kufu-sql -n 50` に `order_sensitive` のエラーが出る。§2.5 を実行 |
-| Lv.1 の `ORDER BY` が不正解のまま | 旧バイナリが動いている | `gh run list` でデプロイ成功を確認。EC2で `sudo systemctl status kufu-sql` の起動時刻を見る |
+| Lv.1 の `ORDER BY` が不正解のまま | 旧バイナリが動いている | Actionsタブでデプロイのrunがsuccessかを確認。EC2で `sudo systemctl status kufu-sql` の起動時刻を見る |
 | 同上（APIは4.1で正解になる） | ブラウザが旧バンドルを見ている | ⇧⌘R でハードリロード。§5 のキャッシュを確認 |
 | Lv.5 が反転でも正解になる | 005 の `UPDATE` が想定外の行に当たった | §2.6 の集合確認をやり直す |
 
@@ -753,7 +778,7 @@ git checkout main && git pull
 git log --oneline -5                          # マージコミットのSHAを確認
 git revert -m 1 <マージコミットのSHA>          # -m 1 = main側を残す
 git push origin main
-gh run watch                                   # デプロイ完了を待つ
+open "https://github.com/matsutomu/kufu-sql/actions?query=branch%3Amain"   # デプロイ完了を待つ
 ```
 
 確認:

@@ -2,9 +2,14 @@ name: CI/CD Pipeline
 
 on:
   push:
-    branches: [ main ]
+    # main 以外に feature/** も対象にする。PRを開く前でも push だけでテストが走るようにするため。
+    # 「テストを足したのにCIが走らせていない」状態を作らないことが目的。
+    # 配信は deploy ジョブ側で main への push に限定しているため、ここを広げても起きない。
+    branches: [ main, 'feature/**' ]
   pull_request:
     branches: [ main ]
+    # feature/** のPRを開いている間は push と pull_request の両方で run が作られる
+    # （同じコミットに対して2件）。test ジョブは短く副作用も無いため、重複は許容する。
 
 jobs:
   test:
@@ -42,7 +47,10 @@ jobs:
   deploy:
     needs: test
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main'
+    # デプロイは main への push のみ。
+    # pull_request では github.ref が refs/pull/<番号>/merge になるため従来の条件でも走らないが、
+    # feature/** の push を対象に加えた以上、条件は暗黙に頼らず event_name まで明示する。
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     steps:
       - uses: actions/checkout@v4
 
