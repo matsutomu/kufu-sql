@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "gen": "node scripts/gen_problems.cjs",
+    "check:sqljs": "node scripts/check_sqljs_version.cjs",
     "test": "node --test \"scripts/**/*.test.cjs\"",
     "preview": "vite preview"
   },

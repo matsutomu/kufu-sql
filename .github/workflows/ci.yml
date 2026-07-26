@@ -31,6 +31,14 @@ jobs:
         working-directory: ./frontend
         run: npm test
 
+      - name: Check sql.js version consistency
+        # 版文字列（package.json / vendorディレクトリ名 / index.html / useSqlJs.ts /
+        # このワークフローのS3パス / NOTICE.md）の一致と、vendorバイナリのハッシュを照合する。
+        # 1箇所だけ古いまま残ると、生成した期待結果と実行環境の版がズレる。
+        # これも node 標準機能のみで動くため npm ci は不要。
+        working-directory: ./frontend
+        run: npm run check:sqljs
+
   deploy:
     needs: test
     runs-on: ubuntu-latest

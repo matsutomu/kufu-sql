@@ -41,7 +41,11 @@ Qiita記事への批評をきっかけに、「自分が説明できないコー
         両方を all.json に記録し、一致をGoテストで検証（版ズレの再発防止）
 - [x] #4c handler の配線テスト（httptest + sqlmock。order_sensitive が
       repository → handler → usecase まで届くことを両方向で確認）
-- [ ] #5 版文字列4箇所の一致検証＋vendor の sha384 照合
+- [x] #5 版文字列の一致検証＋vendor の sha384 照合
+      - scripts/check_sqljs_version.cjs（npm run check:sqljs）をCIのtestジョブに追加
+      - 版文字列6箇所: package.json / vendorディレクトリ名 / index.html /
+        useSqlJs.ts / ci.yml のS3パス / NOTICE.md 見出し
+      - ハッシュ: vendor 2ファイルの sha384＋sql-wasm.js の sha512(cdnjs SRI)
 - [ ] STEP 6 検証手順書（ローカル確認・cdnjs通信消滅確認・CloudFront無効化）
 - [ ] main へマージしてデプロイ
 - [ ] 修正内容の告知（Lv.1〜4 で正解が弾かれていた件）

@@ -42,10 +42,24 @@
 
 CI は `npm ci`（lock 完全一致）でインストールするため、生成側の版が勝手に上がることはありません。
 なお **vendor のバイナリ版と `package.json` の版がズレると採点結果がズレ得る**ため、
-両者は常に一致させること（版一致チェックの仕組みは別途スクリプト化を推奨）。
+両者は常に一致させること。この一致は `frontend/scripts/check_sqljs_version.cjs`
+（`npm run check:sqljs`）が検証し、CIの test ジョブで実行される。
+上記「参考ハッシュ」の照合も同スクリプトが行うため、**ハッシュ値を書き換えるときは
+必ず実ファイルを差し替えた上で更新すること**（記録だけ直すとチェックが無意味になる）。
 
 ## 更新手順
 
 バージョンを上げる場合は、パスにバージョンを含む新ディレクトリ（例 `../1.15.0/`）を作成し、
 `index.html` の `<script src>` と `src/hooks/useSqlJs.ts` の `locateFile`、`.github/workflows/ci.yml`
 のアップロードパスを合わせて更新すること（immutable キャッシュのため古いパスは再利用しない）。
+
+手順（`npm run check:sqljs` が緑になるまで）:
+
+1. 新ディレクトリに新版の `sql-wasm.js` / `sql-wasm.wasm` / `LICENSE` / `AUTHORS` を置く
+2. 本ファイル（NOTICE.md）を新ディレクトリにコピーし、見出しの版と「参考ハッシュ」を更新する
+3. 古いディレクトリを削除する（チェックスクリプトは版ディレクトリが1つであることを要求する）
+4. `package.json` の `sql.js` を同じ版に厳密固定して `npm install`
+5. `index.html` / `src/hooks/useSqlJs.ts` / `.github/workflows/ci.yml` のパスを更新
+6. `npm run check:sqljs` で6箇所の版一致とハッシュを確認
+7. `npm run gen` で期待結果(result_json)を新版で作り直す（版に依存するため必須）
+8. `cd ../backend && go test ./...`（testdata と版の整合をGo側でも確認）
