@@ -39,7 +39,8 @@ Qiita記事への批評をきっかけに、「自分が説明できないコー
         Goテストで照合」。CIでの sql.js 実行は不要（go test ./... に含まれる）
       - sql.js の版は生成側（npm）と配信側（public/vendor のディレクトリ名）の
         両方を all.json に記録し、一致をGoテストで検証（版ズレの再発防止）
-- [ ] #4c handler の配線テスト（internal/handler は現在 no test files）
+- [x] #4c handler の配線テスト（httptest + sqlmock。order_sensitive が
+      repository → handler → usecase まで届くことを両方向で確認）
 - [ ] #5 版文字列4箇所の一致検証＋vendor の sha384 照合
 - [ ] STEP 6 検証手順書（ローカル確認・cdnjs通信消滅確認・CloudFront無効化）
 - [ ] main へマージしてデプロイ
