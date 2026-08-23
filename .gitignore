@@ -2,3 +2,6 @@ frontend/.env
 frontend/.env.local
 node_modules/
 infra/scripts/function.zip
+
+# Claude Code スキルのアーカイブ（公開判断は保留のため追跡しない）
+infra/scripts/*.zip

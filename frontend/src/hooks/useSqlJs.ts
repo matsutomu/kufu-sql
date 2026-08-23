@@ -19,8 +19,7 @@ export function useSqlJs(ddl: string, seedData: string) {
     const initDb = async () => {
       try {
         const sqlJs = await (window as any).initSqlJs({
-          locateFile: () =>
-            `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.2/sql-wasm.wasm`,
+          locateFile: () => `/vendor/sql.js/1.14.1/sql-wasm.wasm`,
         });
         const database = new sqlJs.Database();
         database.run(ddl);

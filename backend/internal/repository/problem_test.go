@@ -50,8 +50,8 @@ func TestGetProblemDetail(t *testing.T) {
 	)
 
 	mock.ExpectQuery("SELECT id, problem_id, answer_sql").WillReturnRows(
-		sqlmock.NewRows([]string{"id", "problem_id", "answer_sql", "result_json"}).
-			AddRow(1, 1, "SELECT * FROM employees", `[{"id":1}]`),
+		sqlmock.NewRows([]string{"id", "problem_id", "answer_sql", "result_json", "order_sensitive"}).
+			AddRow(1, 1, "SELECT * FROM employees", `[{"id":1}]`, true),
 	)
 
 	repo := NewProblemRepository(db)

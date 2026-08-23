@@ -1,0 +1,504 @@
+{
+  "note": "frontend/scripts/gen_problems.cjs が生成。手で編集しないこと（frontend で npm run gen を実行して再生成する）。",
+  "generator": {
+    "script": "frontend/scripts/gen_problems.cjs",
+    "sqljs_version": "1.14.1",
+    "vendor_sqljs_version": "1.14.1",
+    "source_sha256": {
+      "frontend/scripts/gen_problems.cjs": "13a0a0f1b41dbabe46a6db76f726fb9792e3e81a7fb96fe8758737d3496b4f1e",
+      "frontend/scripts/lib/sql-order.cjs": "a76137616e6c7e4a4d0961d71096278770a8d5cb461b369a5a888150cc172b9f"
+    }
+  },
+  "problems": [
+    {
+      "id": 1,
+      "title": "Lv.1 はじめての顧客リスト",
+      "answer_sql": "SELECT * FROM customers",
+      "order_sensitive": false,
+      "result_json": "[{\"id\":\"1\",\"company_name\":\"株式会社アオゾラ商事\",\"industry\":\"卸売\",\"employee_count\":\"120\",\"created_at\":\"2024-04-01\"},{\"id\":\"2\",\"company_name\":\"ソラウミ技研株式会社\",\"industry\":\"IT\",\"employee_count\":\"45\",\"created_at\":\"2024-06-15\"},{\"id\":\"3\",\"company_name\":\"株式会社みなと製作所\",\"industry\":\"製造\",\"employee_count\":\"300\",\"created_at\":\"2024-09-01\"},{\"id\":\"4\",\"company_name\":\"グリーンリーフ株式会社\",\"industry\":\"小売\",\"employee_count\":\"80\",\"created_at\":\"2025-01-20\"},{\"id\":\"5\",\"company_name\":\"株式会社ホシノ物流\",\"industry\":\"物流\",\"employee_count\":\"150\",\"created_at\":\"2025-03-10\"},{\"id\":\"6\",\"company_name\":\"サクラ会計事務所\",\"industry\":\"士業\",\"employee_count\":\"12\",\"created_at\":\"2025-05-01\"},{\"id\":\"7\",\"company_name\":\"株式会社ヤマビコ建設\",\"industry\":\"建設\",\"employee_count\":\"210\",\"created_at\":\"2025-08-18\"},{\"id\":\"8\",\"company_name\":\"アマオト株式会社\",\"industry\":\"IT\",\"employee_count\":\"25\",\"created_at\":\"2026-01-09\"}]"
+    },
+    {
+      "id": 2,
+      "title": "Lv.2 企業名と業界だけの一覧",
+      "answer_sql": "SELECT company_name, industry FROM customers",
+      "order_sensitive": false,
+      "result_json": "[{\"company_name\":\"株式会社アオゾラ商事\",\"industry\":\"卸売\"},{\"company_name\":\"ソラウミ技研株式会社\",\"industry\":\"IT\"},{\"company_name\":\"株式会社みなと製作所\",\"industry\":\"製造\"},{\"company_name\":\"グリーンリーフ株式会社\",\"industry\":\"小売\"},{\"company_name\":\"株式会社ホシノ物流\",\"industry\":\"物流\"},{\"company_name\":\"サクラ会計事務所\",\"industry\":\"士業\"},{\"company_name\":\"株式会社ヤマビコ建設\",\"industry\":\"建設\"},{\"company_name\":\"アマオト株式会社\",\"industry\":\"IT\"}]"
+    },
+    {
+      "id": 3,
+      "title": "Lv.3 IT業界の企業を探す",
+      "answer_sql": "SELECT * FROM customers WHERE industry = 'IT'",
+      "order_sensitive": false,
+      "result_json": "[{\"id\":\"2\",\"company_name\":\"ソラウミ技研株式会社\",\"industry\":\"IT\",\"employee_count\":\"45\",\"created_at\":\"2024-06-15\"},{\"id\":\"8\",\"company_name\":\"アマオト株式会社\",\"industry\":\"IT\",\"employee_count\":\"25\",\"created_at\":\"2026-01-09\"}]"
+    },
+    {
+      "id": 4,
+      "title": "Lv.4 大口顧客の候補を絞り込む",
+      "answer_sql": "SELECT * FROM customers WHERE employee_count >= 100",
+      "order_sensitive": false,
+      "result_json": "[{\"id\":\"1\",\"company_name\":\"株式会社アオゾラ商事\",\"industry\":\"卸売\",\"employee_count\":\"120\",\"created_at\":\"2024-04-01\"},{\"id\":\"3\",\"company_name\":\"株式会社みなと製作所\",\"industry\":\"製造\",\"employee_count\":\"300\",\"created_at\":\"2024-09-01\"},{\"id\":\"5\",\"company_name\":\"株式会社ホシノ物流\",\"industry\":\"物流\",\"employee_count\":\"150\",\"created_at\":\"2025-03-10\"},{\"id\":\"7\",\"company_name\":\"株式会社ヤマビコ建設\",\"industry\":\"建設\",\"employee_count\":\"210\",\"created_at\":\"2025-08-18\"}]"
+    },
+    {
+      "id": 5,
+      "title": "Lv.5 請求書の宛名チェック",
+      "answer_sql": "SELECT company_name FROM customers WHERE company_name LIKE '株式会社%' ORDER BY id",
+      "order_sensitive": true,
+      "result_json": "[{\"company_name\":\"株式会社アオゾラ商事\"},{\"company_name\":\"株式会社みなと製作所\"},{\"company_name\":\"株式会社ホシノ物流\"},{\"company_name\":\"株式会社ヤマビコ建設\"}]"
+    },
+    {
+      "id": 6,
+      "title": "Lv.6 新しい契約から順に並べる",
+      "answer_sql": "SELECT company_name, created_at FROM customers ORDER BY created_at DESC",
+      "order_sensitive": true,
+      "result_json": "[{\"company_name\":\"アマオト株式会社\",\"created_at\":\"2026-01-09\"},{\"company_name\":\"株式会社ヤマビコ建設\",\"created_at\":\"2025-08-18\"},{\"company_name\":\"サクラ会計事務所\",\"created_at\":\"2025-05-01\"},{\"company_name\":\"株式会社ホシノ物流\",\"created_at\":\"2025-03-10\"},{\"company_name\":\"グリーンリーフ株式会社\",\"created_at\":\"2025-01-20\"},{\"company_name\":\"株式会社みなと製作所\",\"created_at\":\"2024-09-01\"},{\"company_name\":\"ソラウミ技研株式会社\",\"created_at\":\"2024-06-15\"},{\"company_name\":\"株式会社アオゾラ商事\",\"created_at\":\"2024-04-01\"}]"
+    },
+    {
+      "id": 7,
+      "title": "Lv.7 料金プランを安い順に",
+      "answer_sql": "SELECT plan_name, monthly_fee FROM plans ORDER BY monthly_fee ASC",
+      "order_sensitive": true,
+      "result_json": "[{\"plan_name\":\"Free\",\"monthly_fee\":\"0\"},{\"plan_name\":\"Starter\",\"monthly_fee\":\"9800\"},{\"plan_name\":\"Business\",\"monthly_fee\":\"29800\"},{\"plan_name\":\"Enterprise\",\"monthly_fee\":\"98000\"}]"
+    },
+    {
+      "id": 8,
+      "title": "Lv.8 従業員数トップ3の企業",
+      "answer_sql": "SELECT company_name, employee_count FROM customers ORDER BY employee_count DESC LIMIT 3",
+      "order_sensitive": true,
+      "result_json": "[{\"company_name\":\"株式会社みなと製作所\",\"employee_count\":\"300\"},{\"company_name\":\"株式会社ヤマビコ建設\",\"employee_count\":\"210\"},{\"company_name\":\"株式会社ホシノ物流\",\"employee_count\":\"150\"}]"
+    },
+    {
+      "id": 9,
+      "title": "Lv.9 条件を組み合わせて絞り込む",
+      "answer_sql": "SELECT company_name, employee_count FROM customers WHERE industry = 'IT' AND employee_count < 50 ORDER BY id",
+      "order_sensitive": true,
+      "result_json": "[{\"company_name\":\"ソラウミ技研株式会社\",\"employee_count\":\"45\"},{\"company_name\":\"アマオト株式会社\",\"employee_count\":\"25\"}]"
+    },
+    {
+      "id": 10,
+      "title": "Lv.10 一番安い有料プランはどれ？",
+      "answer_sql": "SELECT plan_name, monthly_fee FROM plans WHERE monthly_fee > 0 ORDER BY monthly_fee ASC LIMIT 1",
+      "order_sensitive": true,
+      "result_json": "[{\"plan_name\":\"Starter\",\"monthly_fee\":\"9800\"}]"
+    },
+    {
+      "id": 11,
+      "title": "Lv.11 契約企業数を数える",
+      "answer_sql": "SELECT COUNT(*) FROM customers",
+      "order_sensitive": false,
+      "result_json": "[{\"COUNT(*)\":\"8\"}]"
+    },
+    {
+      "id": 12,
+      "title": "Lv.12 アクティブユーザー数を数える",
+      "answer_sql": "SELECT COUNT(*) FROM users WHERE status = 'active'",
+      "order_sensitive": false,
+      "result_json": "[{\"COUNT(*)\":\"12\"}]"
+    },
+    {
+      "id": 13,
+      "title": "Lv.13 今月の請求総額",
+      "answer_sql": "SELECT SUM(amount) AS total_amount FROM invoices WHERE billing_month = '2026-06'",
+      "order_sensitive": false,
+      "result_json": "[{\"total_amount\":\"197200\"}]"
+    },
+    {
+      "id": 14,
+      "title": "Lv.14 顧客企業の平均規模",
+      "answer_sql": "SELECT AVG(employee_count) AS avg_employees FROM customers",
+      "order_sensitive": false,
+      "result_json": "[{\"avg_employees\":\"117.75\"}]"
+    },
+    {
+      "id": 15,
+      "title": "Lv.15 最大の企業と最小の企業",
+      "answer_sql": "SELECT MAX(employee_count) AS max_employees, MIN(employee_count) AS min_employees FROM customers",
+      "order_sensitive": false,
+      "result_json": "[{\"max_employees\":\"300\",\"min_employees\":\"12\"}]"
+    },
+    {
+      "id": 16,
+      "title": "Lv.16 業界別の企業数",
+      "answer_sql": "SELECT industry, COUNT(*) AS company_count FROM customers GROUP BY industry ORDER BY industry",
+      "order_sensitive": true,
+      "result_json": "[{\"industry\":\"IT\",\"company_count\":\"2\"},{\"industry\":\"卸売\",\"company_count\":\"1\"},{\"industry\":\"士業\",\"company_count\":\"1\"},{\"industry\":\"小売\",\"company_count\":\"1\"},{\"industry\":\"建設\",\"company_count\":\"1\"},{\"industry\":\"物流\",\"company_count\":\"1\"},{\"industry\":\"製造\",\"company_count\":\"1\"}]"
+    },
+    {
+      "id": 17,
+      "title": "Lv.17 どんな部署に使われている？",
+      "answer_sql": "SELECT department, COUNT(*) AS user_count FROM users GROUP BY department ORDER BY department",
+      "order_sensitive": true,
+      "result_json": "[{\"department\":\"人事\",\"user_count\":\"1\"},{\"department\":\"会計\",\"user_count\":\"1\"},{\"department\":\"営業\",\"user_count\":\"4\"},{\"department\":\"物流企画\",\"user_count\":\"1\"},{\"department\":\"生産管理\",\"user_count\":\"1\"},{\"department\":\"経理\",\"user_count\":\"3\"},{\"department\":\"開発\",\"user_count\":\"3\"}]"
+    },
+    {
+      "id": 18,
+      "title": "Lv.18 月別の請求額推移",
+      "answer_sql": "SELECT billing_month, SUM(amount) AS total_amount FROM invoices GROUP BY billing_month ORDER BY billing_month",
+      "order_sensitive": true,
+      "result_json": "[{\"billing_month\":\"2026-04\",\"total_amount\":\"127800\"},{\"billing_month\":\"2026-05\",\"total_amount\":\"167400\"},{\"billing_month\":\"2026-06\",\"total_amount\":\"197200\"}]"
+    },
+    {
+      "id": 19,
+      "title": "Lv.19 問い合わせの多い企業を見つける",
+      "answer_sql": "SELECT customer_id, COUNT(*) AS ticket_count FROM support_tickets GROUP BY customer_id HAVING COUNT(*) >= 2 ORDER BY customer_id",
+      "order_sensitive": true,
+      "result_json": "[{\"customer_id\":\"1\",\"ticket_count\":\"2\"},{\"customer_id\":\"3\",\"ticket_count\":\"2\"}]"
+    },
+    {
+      "id": 20,
+      "title": "Lv.20 実際にログインした人数",
+      "answer_sql": "SELECT COUNT(DISTINCT user_id) AS login_users FROM login_logs",
+      "order_sensitive": false,
+      "result_json": "[{\"login_users\":\"10\"}]"
+    },
+    {
+      "id": 21,
+      "title": "Lv.21 ユーザーと所属企業をつなげる",
+      "answer_sql": "SELECT u.id, u.name, c.company_name\nFROM users u\nINNER JOIN customers c ON u.customer_id = c.id\nORDER BY u.id",
+      "order_sensitive": true,
+      "result_json": "[{\"id\":\"1\",\"name\":\"田島 圭介\",\"company_name\":\"株式会社アオゾラ商事\"},{\"id\":\"2\",\"name\":\"森本 由紀\",\"company_name\":\"株式会社アオゾラ商事\"},{\"id\":\"3\",\"name\":\"小野 拓\",\"company_name\":\"株式会社アオゾラ商事\"},{\"id\":\"4\",\"name\":\"藤井 彩\",\"company_name\":\"ソラウミ技研株式会社\"},{\"id\":\"5\",\"name\":\"中山 蓮\",\"company_name\":\"ソラウミ技研株式会社\"},{\"id\":\"6\",\"name\":\"石田 廉\",\"company_name\":\"株式会社みなと製作所\"},{\"id\":\"7\",\"name\":\"大森 早紀\",\"company_name\":\"株式会社みなと製作所\"},{\"id\":\"8\",\"name\":\"神谷 亮\",\"company_name\":\"株式会社みなと製作所\"},{\"id\":\"9\",\"name\":\"横川 芽衣\",\"company_name\":\"グリーンリーフ株式会社\"},{\"id\":\"10\",\"name\":\"三浦 大地\",\"company_name\":\"株式会社ホシノ物流\"},{\"id\":\"11\",\"name\":\"白石 楓\",\"company_name\":\"株式会社ホシノ物流\"},{\"id\":\"12\",\"name\":\"桜井 誠\",\"company_name\":\"サクラ会計事務所\"},{\"id\":\"13\",\"name\":\"高村 直人\",\"company_name\":\"株式会社ヤマビコ建設\"},{\"id\":\"14\",\"name\":\"井上 千夏\",\"company_name\":\"アマオト株式会社\"}]"
+    },
+    {
+      "id": 22,
+      "title": "Lv.22 契約一覧にプラン名を付ける",
+      "answer_sql": "SELECT s.id, p.plan_name, s.status\nFROM subscriptions s\nINNER JOIN plans p ON s.plan_id = p.id\nORDER BY s.id",
+      "order_sensitive": true,
+      "result_json": "[{\"id\":\"1\",\"plan_name\":\"Business\",\"status\":\"active\"},{\"id\":\"2\",\"plan_name\":\"Starter\",\"status\":\"active\"},{\"id\":\"3\",\"plan_name\":\"Enterprise\",\"status\":\"active\"},{\"id\":\"4\",\"plan_name\":\"Starter\",\"status\":\"canceled\"},{\"id\":\"5\",\"plan_name\":\"Business\",\"status\":\"active\"},{\"id\":\"6\",\"plan_name\":\"Starter\",\"status\":\"canceled\"},{\"id\":\"7\",\"plan_name\":\"Business\",\"status\":\"active\"},{\"id\":\"8\",\"plan_name\":\"Free\",\"status\":\"active\"},{\"id\":\"9\",\"plan_name\":\"Starter\",\"status\":\"canceled\"},{\"id\":\"10\",\"plan_name\":\"Starter\",\"status\":\"trial\"}]"
+    },
+    {
+      "id": 23,
+      "title": "Lv.23 契約中の企業とプランの一覧",
+      "answer_sql": "SELECT c.company_name, p.plan_name\nFROM subscriptions s\nINNER JOIN customers c ON s.customer_id = c.id\nINNER JOIN plans p ON s.plan_id = p.id\nWHERE s.status = 'active'\nORDER BY c.company_name",
+      "order_sensitive": true,
+      "result_json": "[{\"company_name\":\"グリーンリーフ株式会社\",\"plan_name\":\"Business\"},{\"company_name\":\"サクラ会計事務所\",\"plan_name\":\"Free\"},{\"company_name\":\"ソラウミ技研株式会社\",\"plan_name\":\"Starter\"},{\"company_name\":\"株式会社みなと製作所\",\"plan_name\":\"Enterprise\"},{\"company_name\":\"株式会社アオゾラ商事\",\"plan_name\":\"Business\"},{\"company_name\":\"株式会社ホシノ物流\",\"plan_name\":\"Business\"}]"
+    },
+    {
+      "id": 24,
+      "title": "Lv.24 Businessプランの契約企業",
+      "answer_sql": "SELECT c.company_name\nFROM subscriptions s\nINNER JOIN customers c ON s.customer_id = c.id\nINNER JOIN plans p ON s.plan_id = p.id\nWHERE s.status = 'active' AND p.plan_name = 'Business'\nORDER BY c.company_name",
+      "order_sensitive": true,
+      "result_json": "[{\"company_name\":\"グリーンリーフ株式会社\"},{\"company_name\":\"株式会社アオゾラ商事\"},{\"company_name\":\"株式会社ホシノ物流\"}]"
+    },
+    {
+      "id": 25,
+      "title": "Lv.25 一度も問い合わせのない企業",
+      "answer_sql": "SELECT c.company_name\nFROM customers c\nLEFT JOIN support_tickets t ON c.id = t.customer_id\nWHERE t.id IS NULL\nORDER BY c.company_name",
+      "order_sensitive": true,
+      "result_json": "[{\"company_name\":\"アマオト株式会社\"},{\"company_name\":\"株式会社ヤマビコ建設\"}]"
+    },
+    {
+      "id": 26,
+      "title": "Lv.26 企業別の問い合わせ件数（ゼロ件も含む）",
+      "answer_sql": "SELECT c.company_name, COUNT(t.id) AS ticket_count\nFROM customers c\nLEFT JOIN support_tickets t ON c.id = t.customer_id\nGROUP BY c.company_name\nORDER BY c.company_name",
+      "order_sensitive": true,
+      "result_json": "[{\"company_name\":\"アマオト株式会社\",\"ticket_count\":\"0\"},{\"company_name\":\"グリーンリーフ株式会社\",\"ticket_count\":\"1\"},{\"company_name\":\"サクラ会計事務所\",\"ticket_count\":\"1\"},{\"company_name\":\"ソラウミ技研株式会社\",\"ticket_count\":\"1\"},{\"company_name\":\"株式会社みなと製作所\",\"ticket_count\":\"2\"},{\"company_name\":\"株式会社アオゾラ商事\",\"ticket_count\":\"2\"},{\"company_name\":\"株式会社ホシノ物流\",\"ticket_count\":\"1\"},{\"company_name\":\"株式会社ヤマビコ建設\",\"ticket_count\":\"0\"}]"
+    },
+    {
+      "id": 27,
+      "title": "Lv.27 直近のログイン5件",
+      "answer_sql": "SELECT u.name, l.login_at\nFROM login_logs l\nINNER JOIN users u ON l.user_id = u.id\nORDER BY l.login_at DESC\nLIMIT 5",
+      "order_sensitive": true,
+      "result_json": "[{\"name\":\"井上 千夏\",\"login_at\":\"2026-07-03 12:30:00\"},{\"name\":\"桜井 誠\",\"login_at\":\"2026-07-03 10:15:00\"},{\"name\":\"田島 圭介\",\"login_at\":\"2026-07-03 09:02:00\"},{\"name\":\"石田 廉\",\"login_at\":\"2026-07-03 08:35:00\"},{\"name\":\"藤井 彩\",\"login_at\":\"2026-07-02 14:10:00\"}]"
+    },
+    {
+      "id": 28,
+      "title": "Lv.28 人気機能ランキング",
+      "answer_sql": "SELECT p.product_name, COUNT(*) AS usage_count\nFROM feature_usage f\nINNER JOIN products p ON f.product_id = p.id\nGROUP BY p.product_name\nORDER BY usage_count DESC",
+      "order_sensitive": true,
+      "result_json": "[{\"product_name\":\"タスク管理\",\"usage_count\":\"6\"},{\"product_name\":\"ダッシュボード\",\"usage_count\":\"4\"},{\"product_name\":\"レポート\",\"usage_count\":\"3\"},{\"product_name\":\"ワークフロー\",\"usage_count\":\"2\"},{\"product_name\":\"勤怠管理\",\"usage_count\":\"1\"}]"
+    },
+    {
+      "id": 29,
+      "title": "Lv.29 今月の請求書に企業名を付ける",
+      "answer_sql": "SELECT c.company_name, i.amount, i.paid\nFROM invoices i\nINNER JOIN subscriptions s ON i.subscription_id = s.id\nINNER JOIN customers c ON s.customer_id = c.id\nWHERE i.billing_month = '2026-06'\nORDER BY c.company_name",
+      "order_sensitive": true,
+      "result_json": "[{\"company_name\":\"グリーンリーフ株式会社\",\"amount\":\"29800\",\"paid\":\"1\"},{\"company_name\":\"ソラウミ技研株式会社\",\"amount\":\"9800\",\"paid\":\"1\"},{\"company_name\":\"株式会社みなと製作所\",\"amount\":\"98000\",\"paid\":\"0\"},{\"company_name\":\"株式会社アオゾラ商事\",\"amount\":\"29800\",\"paid\":\"0\"},{\"company_name\":\"株式会社ホシノ物流\",\"amount\":\"29800\",\"paid\":\"0\"}]"
+    },
+    {
+      "id": 30,
+      "title": "Lv.30 未払い請求のリマインドリスト",
+      "answer_sql": "SELECT c.company_name, i.billing_month, i.amount\nFROM invoices i\nINNER JOIN subscriptions s ON i.subscription_id = s.id\nINNER JOIN customers c ON s.customer_id = c.id\nWHERE i.paid = 0\nORDER BY c.company_name",
+      "order_sensitive": true,
+      "result_json": "[{\"company_name\":\"株式会社みなと製作所\",\"billing_month\":\"2026-06\",\"amount\":\"98000\"},{\"company_name\":\"株式会社アオゾラ商事\",\"billing_month\":\"2026-06\",\"amount\":\"29800\"},{\"company_name\":\"株式会社ホシノ物流\",\"billing_month\":\"2026-06\",\"amount\":\"29800\"}]"
+    },
+    {
+      "id": 31,
+      "title": "Lv.31 プラン別の顧客規模",
+      "answer_sql": "SELECT p.plan_name, ROUND(AVG(c.employee_count), 1) AS avg_employees\nFROM subscriptions s\nINNER JOIN customers c ON s.customer_id = c.id\nINNER JOIN plans p ON s.plan_id = p.id\nWHERE s.status = 'active'\nGROUP BY p.plan_name\nORDER BY p.plan_name",
+      "order_sensitive": true,
+      "result_json": "[{\"plan_name\":\"Business\",\"avg_employees\":\"116.7\"},{\"plan_name\":\"Enterprise\",\"avg_employees\":\"300\"},{\"plan_name\":\"Free\",\"avg_employees\":\"12\"},{\"plan_name\":\"Starter\",\"avg_employees\":\"45\"}]"
+    },
+    {
+      "id": 32,
+      "title": "Lv.32 一度もログインしていないユーザー",
+      "answer_sql": "SELECT u.id, u.name\nFROM users u\nLEFT JOIN login_logs l ON u.id = l.user_id\nWHERE l.id IS NULL\nORDER BY u.id",
+      "order_sensitive": true,
+      "result_json": "[{\"id\":\"3\",\"name\":\"小野 拓\"},{\"id\":\"8\",\"name\":\"神谷 亮\"},{\"id\":\"10\",\"name\":\"三浦 大地\"},{\"id\":\"11\",\"name\":\"白石 楓\"}]"
+    },
+    {
+      "id": 33,
+      "title": "Lv.33 ダッシュボード機能のユーザーは誰？",
+      "answer_sql": "SELECT DISTINCT u.name\nFROM feature_usage f\nINNER JOIN users u ON f.user_id = u.id\nINNER JOIN products p ON f.product_id = p.id\nWHERE p.product_name = 'ダッシュボード'\nORDER BY u.name",
+      "order_sensitive": true,
+      "result_json": "[{\"name\":\"井上 千夏\"},{\"name\":\"桜井 誠\"},{\"name\":\"田島 圭介\"},{\"name\":\"藤井 彩\"}]"
+    },
+    {
+      "id": 34,
+      "title": "Lv.34 解約された契約を振り返る",
+      "answer_sql": "SELECT c.company_name, p.plan_name, s.ended_at\nFROM subscriptions s\nINNER JOIN customers c ON s.customer_id = c.id\nINNER JOIN plans p ON s.plan_id = p.id\nWHERE s.status = 'canceled'\nORDER BY s.ended_at",
+      "order_sensitive": true,
+      "result_json": "[{\"company_name\":\"グリーンリーフ株式会社\",\"plan_name\":\"Starter\",\"ended_at\":\"2025-11-30\"},{\"company_name\":\"株式会社ホシノ物流\",\"plan_name\":\"Starter\",\"ended_at\":\"2025-12-31\"},{\"company_name\":\"株式会社ヤマビコ建設\",\"plan_name\":\"Starter\",\"ended_at\":\"2026-02-28\"}]"
+    },
+    {
+      "id": 35,
+      "title": "Lv.35 企業別アクティブユーザー数",
+      "answer_sql": "SELECT c.company_name, COUNT(u.id) AS active_users\nFROM customers c\nLEFT JOIN users u ON c.id = u.customer_id AND u.status = 'active'\nGROUP BY c.company_name\nORDER BY active_users DESC, c.company_name",
+      "order_sensitive": true,
+      "result_json": "[{\"company_name\":\"ソラウミ技研株式会社\",\"active_users\":\"2\"},{\"company_name\":\"株式会社みなと製作所\",\"active_users\":\"2\"},{\"company_name\":\"株式会社アオゾラ商事\",\"active_users\":\"2\"},{\"company_name\":\"株式会社ホシノ物流\",\"active_users\":\"2\"},{\"company_name\":\"アマオト株式会社\",\"active_users\":\"1\"},{\"company_name\":\"グリーンリーフ株式会社\",\"active_users\":\"1\"},{\"company_name\":\"サクラ会計事務所\",\"active_users\":\"1\"},{\"company_name\":\"株式会社ヤマビコ建設\",\"active_users\":\"1\"}]"
+    },
+    {
+      "id": 36,
+      "title": "Lv.36 平均より大きい企業はどこ？",
+      "answer_sql": "SELECT company_name, employee_count\nFROM customers\nWHERE employee_count >= (SELECT AVG(employee_count) FROM customers)\nORDER BY employee_count DESC",
+      "order_sensitive": true,
+      "result_json": "[{\"company_name\":\"株式会社みなと製作所\",\"employee_count\":\"300\"},{\"company_name\":\"株式会社ヤマビコ建設\",\"employee_count\":\"210\"},{\"company_name\":\"株式会社ホシノ物流\",\"employee_count\":\"150\"},{\"company_name\":\"株式会社アオゾラ商事\",\"employee_count\":\"120\"}]"
+    },
+    {
+      "id": 37,
+      "title": "Lv.37 サポートを利用したことのある企業",
+      "answer_sql": "SELECT company_name\nFROM customers\nWHERE id IN (SELECT customer_id FROM support_tickets)\nORDER BY company_name",
+      "order_sensitive": true,
+      "result_json": "[{\"company_name\":\"グリーンリーフ株式会社\"},{\"company_name\":\"サクラ会計事務所\"},{\"company_name\":\"ソラウミ技研株式会社\"},{\"company_name\":\"株式会社みなと製作所\"},{\"company_name\":\"株式会社アオゾラ商事\"},{\"company_name\":\"株式会社ホシノ物流\"}]"
+    },
+    {
+      "id": 38,
+      "title": "Lv.38 未ログインユーザーをサブクエリで",
+      "answer_sql": "SELECT id, name\nFROM users\nWHERE id NOT IN (SELECT user_id FROM login_logs)\nORDER BY id",
+      "order_sensitive": true,
+      "result_json": "[{\"id\":\"3\",\"name\":\"小野 拓\"},{\"id\":\"8\",\"name\":\"神谷 亮\"},{\"id\":\"10\",\"name\":\"三浦 大地\"},{\"id\":\"11\",\"name\":\"白石 楓\"}]"
+    },
+    {
+      "id": 39,
+      "title": "Lv.39 企業規模でラベルを付ける",
+      "answer_sql": "SELECT company_name,\n  CASE\n    WHEN employee_count >= 200 THEN '大規模'\n    WHEN employee_count >= 50 THEN '中規模'\n    ELSE '小規模'\n  END AS company_size\nFROM customers\nORDER BY id",
+      "order_sensitive": true,
+      "result_json": "[{\"company_name\":\"株式会社アオゾラ商事\",\"company_size\":\"中規模\"},{\"company_name\":\"ソラウミ技研株式会社\",\"company_size\":\"小規模\"},{\"company_name\":\"株式会社みなと製作所\",\"company_size\":\"大規模\"},{\"company_name\":\"グリーンリーフ株式会社\",\"company_size\":\"中規模\"},{\"company_name\":\"株式会社ホシノ物流\",\"company_size\":\"中規模\"},{\"company_name\":\"サクラ会計事務所\",\"company_size\":\"小規模\"},{\"company_name\":\"株式会社ヤマビコ建設\",\"company_size\":\"大規模\"},{\"company_name\":\"アマオト株式会社\",\"company_size\":\"小規模\"}]"
+    },
+    {
+      "id": 40,
+      "title": "Lv.40 支払状況をひと目でわかる形に",
+      "answer_sql": "SELECT\n  SUM(CASE WHEN paid = 1 THEN 1 ELSE 0 END) AS paid_count,\n  SUM(CASE WHEN paid = 0 THEN 1 ELSE 0 END) AS unpaid_count\nFROM invoices",
+      "order_sensitive": false,
+      "result_json": "[{\"paid_count\":\"8\",\"unpaid_count\":\"3\"}]"
+    },
+    {
+      "id": 41,
+      "title": "Lv.41 MRRを算出する",
+      "answer_sql": "SELECT SUM(p.monthly_fee) AS mrr\nFROM subscriptions s\nINNER JOIN plans p ON s.plan_id = p.id\nWHERE s.status = 'active'",
+      "order_sensitive": false,
+      "result_json": "[{\"mrr\":\"197200\"}]"
+    },
+    {
+      "id": 42,
+      "title": "Lv.42 1社あたりの平均ユーザー数",
+      "answer_sql": "SELECT AVG(user_count) AS avg_users\nFROM (SELECT customer_id, COUNT(*) AS user_count FROM users GROUP BY customer_id) AS t",
+      "order_sensitive": false,
+      "result_json": "[{\"avg_users\":\"1.75\"}]"
+    },
+    {
+      "id": 43,
+      "title": "Lv.43 CTEで月次売上を整理する",
+      "answer_sql": "WITH monthly_sales AS (\n  SELECT billing_month, SUM(amount) AS total\n  FROM invoices\n  GROUP BY billing_month\n)\nSELECT billing_month, total\nFROM monthly_sales\nORDER BY billing_month",
+      "order_sensitive": true,
+      "result_json": "[{\"billing_month\":\"2026-04\",\"total\":\"127800\"},{\"billing_month\":\"2026-05\",\"total\":\"167400\"},{\"billing_month\":\"2026-06\",\"total\":\"197200\"}]"
+    },
+    {
+      "id": 44,
+      "title": "Lv.44 問い合わせ件数レポート",
+      "answer_sql": "WITH ticket_counts AS (\n  SELECT customer_id, COUNT(*) AS ticket_count\n  FROM support_tickets\n  GROUP BY customer_id\n)\nSELECT c.company_name, t.ticket_count\nFROM ticket_counts t\nINNER JOIN customers c ON t.customer_id = c.id\nORDER BY t.ticket_count DESC, c.company_name",
+      "order_sensitive": true,
+      "result_json": "[{\"company_name\":\"株式会社みなと製作所\",\"ticket_count\":\"2\"},{\"company_name\":\"株式会社アオゾラ商事\",\"ticket_count\":\"2\"},{\"company_name\":\"グリーンリーフ株式会社\",\"ticket_count\":\"1\"},{\"company_name\":\"サクラ会計事務所\",\"ticket_count\":\"1\"},{\"company_name\":\"ソラウミ技研株式会社\",\"ticket_count\":\"1\"},{\"company_name\":\"株式会社ホシノ物流\",\"ticket_count\":\"1\"}]"
+    },
+    {
+      "id": 45,
+      "title": "Lv.45 重点アプローチ先リスト",
+      "answer_sql": "SELECT company_name FROM customers WHERE industry = 'IT'\nUNION\nSELECT company_name FROM customers WHERE employee_count >= 200\nORDER BY company_name",
+      "order_sensitive": true,
+      "result_json": "[{\"company_name\":\"アマオト株式会社\"},{\"company_name\":\"ソラウミ技研株式会社\"},{\"company_name\":\"株式会社みなと製作所\"},{\"company_name\":\"株式会社ヤマビコ建設\"}]"
+    },
+    {
+      "id": 46,
+      "title": "Lv.46 解約率を計算する",
+      "answer_sql": "SELECT ROUND(100.0 * SUM(CASE WHEN status = 'canceled' THEN 1 ELSE 0 END) / COUNT(*), 1) AS churn_rate\nFROM subscriptions",
+      "order_sensitive": false,
+      "result_json": "[{\"churn_rate\":\"30\"}]"
+    },
+    {
+      "id": 47,
+      "title": "Lv.47 未払いのある企業を洗い出す",
+      "answer_sql": "SELECT company_name\nFROM customers c\nWHERE EXISTS (\n  SELECT 1\n  FROM subscriptions s\n  INNER JOIN invoices i ON s.id = i.subscription_id\n  WHERE s.customer_id = c.id AND i.paid = 0\n)\nORDER BY company_name",
+      "order_sensitive": true,
+      "result_json": "[{\"company_name\":\"株式会社みなと製作所\"},{\"company_name\":\"株式会社アオゾラ商事\"},{\"company_name\":\"株式会社ホシノ物流\"}]"
+    },
+    {
+      "id": 48,
+      "title": "Lv.48 月別の新規契約数",
+      "answer_sql": "SELECT strftime('%Y-%m', started_at) AS start_month, COUNT(*) AS new_contracts\nFROM subscriptions\nGROUP BY start_month\nORDER BY start_month",
+      "order_sensitive": true,
+      "result_json": "[{\"start_month\":\"2024-04\",\"new_contracts\":\"1\"},{\"start_month\":\"2024-06\",\"new_contracts\":\"1\"},{\"start_month\":\"2024-09\",\"new_contracts\":\"1\"},{\"start_month\":\"2025-01\",\"new_contracts\":\"1\"},{\"start_month\":\"2025-03\",\"new_contracts\":\"1\"},{\"start_month\":\"2025-05\",\"new_contracts\":\"1\"},{\"start_month\":\"2025-08\",\"new_contracts\":\"1\"},{\"start_month\":\"2025-12\",\"new_contracts\":\"1\"},{\"start_month\":\"2026-01\",\"new_contracts\":\"2\"}]"
+    },
+    {
+      "id": 49,
+      "title": "Lv.49 プラン別MRRレポート",
+      "answer_sql": "WITH active_subs AS (\n  SELECT plan_id FROM subscriptions WHERE status = 'active'\n)\nSELECT p.plan_name, COUNT(*) AS contracts, SUM(p.monthly_fee) AS mrr\nFROM active_subs a\nINNER JOIN plans p ON a.plan_id = p.id\nGROUP BY p.plan_name\nORDER BY mrr DESC",
+      "order_sensitive": true,
+      "result_json": "[{\"plan_name\":\"Enterprise\",\"contracts\":\"1\",\"mrr\":\"98000\"},{\"plan_name\":\"Business\",\"contracts\":\"3\",\"mrr\":\"89400\"},{\"plan_name\":\"Starter\",\"contracts\":\"1\",\"mrr\":\"9800\"},{\"plan_name\":\"Free\",\"contracts\":\"1\",\"mrr\":\"0\"}]"
+    },
+    {
+      "id": 50,
+      "title": "Lv.50 全プランの契約状況一覧",
+      "answer_sql": "SELECT p.plan_name,\n  (SELECT COUNT(*) FROM subscriptions s WHERE s.plan_id = p.id AND s.status = 'active') AS active_contracts\nFROM plans p\nORDER BY p.id",
+      "order_sensitive": true,
+      "result_json": "[{\"plan_name\":\"Free\",\"active_contracts\":\"1\"},{\"plan_name\":\"Starter\",\"active_contracts\":\"1\"},{\"plan_name\":\"Business\",\"active_contracts\":\"3\"},{\"plan_name\":\"Enterprise\",\"active_contracts\":\"1\"}]"
+    },
+    {
+      "id": 51,
+      "title": "Lv.51 顧客規模ランキング",
+      "answer_sql": "SELECT company_name, employee_count,\n  ROW_NUMBER() OVER (ORDER BY employee_count DESC) AS rn\nFROM customers\nORDER BY rn",
+      "order_sensitive": true,
+      "result_json": "[{\"company_name\":\"株式会社みなと製作所\",\"employee_count\":\"300\",\"rn\":\"1\"},{\"company_name\":\"株式会社ヤマビコ建設\",\"employee_count\":\"210\",\"rn\":\"2\"},{\"company_name\":\"株式会社ホシノ物流\",\"employee_count\":\"150\",\"rn\":\"3\"},{\"company_name\":\"株式会社アオゾラ商事\",\"employee_count\":\"120\",\"rn\":\"4\"},{\"company_name\":\"グリーンリーフ株式会社\",\"employee_count\":\"80\",\"rn\":\"5\"},{\"company_name\":\"ソラウミ技研株式会社\",\"employee_count\":\"45\",\"rn\":\"6\"},{\"company_name\":\"アマオト株式会社\",\"employee_count\":\"25\",\"rn\":\"7\"},{\"company_name\":\"サクラ会計事務所\",\"employee_count\":\"12\",\"rn\":\"8\"}]"
+    },
+    {
+      "id": 52,
+      "title": "Lv.52 同額の請求は同じ順位に",
+      "answer_sql": "SELECT id, amount,\n  RANK() OVER (ORDER BY amount DESC) AS amount_rank\nFROM invoices\nORDER BY amount DESC, id",
+      "order_sensitive": true,
+      "result_json": "[{\"id\":\"6\",\"amount\":\"98000\",\"amount_rank\":\"1\"},{\"id\":\"7\",\"amount\":\"98000\",\"amount_rank\":\"1\"},{\"id\":\"8\",\"amount\":\"98000\",\"amount_rank\":\"1\"},{\"id\":\"1\",\"amount\":\"29800\",\"amount_rank\":\"4\"},{\"id\":\"2\",\"amount\":\"29800\",\"amount_rank\":\"4\"},{\"id\":\"3\",\"amount\":\"29800\",\"amount_rank\":\"4\"},{\"id\":\"9\",\"amount\":\"29800\",\"amount_rank\":\"4\"},{\"id\":\"10\",\"amount\":\"29800\",\"amount_rank\":\"4\"},{\"id\":\"11\",\"amount\":\"29800\",\"amount_rank\":\"4\"},{\"id\":\"4\",\"amount\":\"9800\",\"amount_rank\":\"10\"},{\"id\":\"5\",\"amount\":\"9800\",\"amount_rank\":\"10\"}]"
+    },
+    {
+      "id": 53,
+      "title": "Lv.53 企業ごとの登録順を振る",
+      "answer_sql": "SELECT customer_id, name,\n  ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at) AS member_no\nFROM users\nORDER BY customer_id, member_no",
+      "order_sensitive": true,
+      "result_json": "[{\"customer_id\":\"1\",\"name\":\"田島 圭介\",\"member_no\":\"1\"},{\"customer_id\":\"1\",\"name\":\"森本 由紀\",\"member_no\":\"2\"},{\"customer_id\":\"1\",\"name\":\"小野 拓\",\"member_no\":\"3\"},{\"customer_id\":\"2\",\"name\":\"藤井 彩\",\"member_no\":\"1\"},{\"customer_id\":\"2\",\"name\":\"中山 蓮\",\"member_no\":\"2\"},{\"customer_id\":\"3\",\"name\":\"石田 廉\",\"member_no\":\"1\"},{\"customer_id\":\"3\",\"name\":\"大森 早紀\",\"member_no\":\"2\"},{\"customer_id\":\"3\",\"name\":\"神谷 亮\",\"member_no\":\"3\"},{\"customer_id\":\"4\",\"name\":\"横川 芽衣\",\"member_no\":\"1\"},{\"customer_id\":\"5\",\"name\":\"三浦 大地\",\"member_no\":\"1\"},{\"customer_id\":\"5\",\"name\":\"白石 楓\",\"member_no\":\"2\"},{\"customer_id\":\"6\",\"name\":\"桜井 誠\",\"member_no\":\"1\"},{\"customer_id\":\"7\",\"name\":\"高村 直人\",\"member_no\":\"1\"},{\"customer_id\":\"8\",\"name\":\"井上 千夏\",\"member_no\":\"1\"}]"
+    },
+    {
+      "id": 54,
+      "title": "Lv.54 各請求に月合計を並べて表示",
+      "answer_sql": "SELECT id, billing_month, amount,\n  SUM(amount) OVER (PARTITION BY billing_month) AS month_total\nFROM invoices\nORDER BY id",
+      "order_sensitive": true,
+      "result_json": "[{\"id\":\"1\",\"billing_month\":\"2026-04\",\"amount\":\"29800\",\"month_total\":\"127800\"},{\"id\":\"2\",\"billing_month\":\"2026-05\",\"amount\":\"29800\",\"month_total\":\"167400\"},{\"id\":\"3\",\"billing_month\":\"2026-06\",\"amount\":\"29800\",\"month_total\":\"197200\"},{\"id\":\"4\",\"billing_month\":\"2026-05\",\"amount\":\"9800\",\"month_total\":\"167400\"},{\"id\":\"5\",\"billing_month\":\"2026-06\",\"amount\":\"9800\",\"month_total\":\"197200\"},{\"id\":\"6\",\"billing_month\":\"2026-04\",\"amount\":\"98000\",\"month_total\":\"127800\"},{\"id\":\"7\",\"billing_month\":\"2026-05\",\"amount\":\"98000\",\"month_total\":\"167400\"},{\"id\":\"8\",\"billing_month\":\"2026-06\",\"amount\":\"98000\",\"month_total\":\"197200\"},{\"id\":\"9\",\"billing_month\":\"2026-05\",\"amount\":\"29800\",\"month_total\":\"167400\"},{\"id\":\"10\",\"billing_month\":\"2026-06\",\"amount\":\"29800\",\"month_total\":\"197200\"},{\"id\":\"11\",\"billing_month\":\"2026-06\",\"amount\":\"29800\",\"month_total\":\"197200\"}]"
+    },
+    {
+      "id": 55,
+      "title": "Lv.55 売上の累計を出す",
+      "answer_sql": "WITH monthly AS (\n  SELECT billing_month, SUM(amount) AS total\n  FROM invoices\n  GROUP BY billing_month\n)\nSELECT billing_month, total,\n  SUM(total) OVER (ORDER BY billing_month) AS cumulative_total\nFROM monthly\nORDER BY billing_month",
+      "order_sensitive": true,
+      "result_json": "[{\"billing_month\":\"2026-04\",\"total\":\"127800\",\"cumulative_total\":\"127800\"},{\"billing_month\":\"2026-05\",\"total\":\"167400\",\"cumulative_total\":\"295200\"},{\"billing_month\":\"2026-06\",\"total\":\"197200\",\"cumulative_total\":\"492400\"}]"
+    },
+    {
+      "id": 56,
+      "title": "Lv.56 前月との差分を計算する",
+      "answer_sql": "WITH monthly AS (\n  SELECT billing_month, SUM(amount) AS total\n  FROM invoices\n  GROUP BY billing_month\n)\nSELECT billing_month, total,\n  total - LAG(total) OVER (ORDER BY billing_month) AS diff\nFROM monthly\nORDER BY billing_month",
+      "order_sensitive": true,
+      "result_json": "[{\"billing_month\":\"2026-04\",\"total\":\"127800\",\"diff\":\"\"},{\"billing_month\":\"2026-05\",\"total\":\"167400\",\"diff\":\"39600\"},{\"billing_month\":\"2026-06\",\"total\":\"197200\",\"diff\":\"29800\"}]"
+    },
+    {
+      "id": 57,
+      "title": "Lv.57 各ユーザーの最終ログイン",
+      "answer_sql": "WITH ranked AS (\n  SELECT user_id, login_at,\n    ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY login_at DESC) AS rn\n  FROM login_logs\n)\nSELECT user_id, login_at\nFROM ranked\nWHERE rn = 1\nORDER BY user_id",
+      "order_sensitive": true,
+      "result_json": "[{\"user_id\":\"1\",\"login_at\":\"2026-07-03 09:02:00\"},{\"user_id\":\"2\",\"login_at\":\"2026-07-01 10:30:00\"},{\"user_id\":\"4\",\"login_at\":\"2026-07-02 14:10:00\"},{\"user_id\":\"5\",\"login_at\":\"2026-07-02 09:20:00\"},{\"user_id\":\"6\",\"login_at\":\"2026-07-03 08:35:00\"},{\"user_id\":\"7\",\"login_at\":\"2026-07-01 11:05:00\"},{\"user_id\":\"9\",\"login_at\":\"2026-06-27 16:20:00\"},{\"user_id\":\"12\",\"login_at\":\"2026-07-03 10:15:00\"},{\"user_id\":\"13\",\"login_at\":\"2026-06-30 09:50:00\"},{\"user_id\":\"14\",\"login_at\":\"2026-07-03 12:30:00\"}]"
+    },
+    {
+      "id": 58,
+      "title": "Lv.58 FILTERで件数を出し分ける",
+      "answer_sql": "SELECT COUNT(*) AS total_tickets,\n  COUNT(*) FILTER (WHERE status = 'open') AS open_tickets\nFROM support_tickets",
+      "order_sensitive": false,
+      "result_json": "[{\"total_tickets\":\"8\",\"open_tickets\":\"4\"}]"
+    },
+    {
+      "id": 59,
+      "title": "Lv.59 月別の支払済み・未払い金額",
+      "answer_sql": "SELECT billing_month,\n  SUM(amount) FILTER (WHERE paid = 1) AS paid_amount,\n  SUM(amount) FILTER (WHERE paid = 0) AS unpaid_amount\nFROM invoices\nGROUP BY billing_month\nORDER BY billing_month",
+      "order_sensitive": true,
+      "result_json": "[{\"billing_month\":\"2026-04\",\"paid_amount\":\"127800\",\"unpaid_amount\":\"\"},{\"billing_month\":\"2026-05\",\"paid_amount\":\"167400\",\"unpaid_amount\":\"\"},{\"billing_month\":\"2026-06\",\"paid_amount\":\"39600\",\"unpaid_amount\":\"157600\"}]"
+    },
+    {
+      "id": 60,
+      "title": "Lv.60 機能利用ランキングに順位を付ける",
+      "answer_sql": "SELECT p.product_name, COUNT(*) AS usage_count,\n  RANK() OVER (ORDER BY COUNT(*) DESC) AS usage_rank\nFROM feature_usage f\nINNER JOIN products p ON f.product_id = p.id\nGROUP BY p.product_name\nORDER BY usage_rank",
+      "order_sensitive": true,
+      "result_json": "[{\"product_name\":\"タスク管理\",\"usage_count\":\"6\",\"usage_rank\":\"1\"},{\"product_name\":\"ダッシュボード\",\"usage_count\":\"4\",\"usage_rank\":\"2\"},{\"product_name\":\"レポート\",\"usage_count\":\"3\",\"usage_rank\":\"3\"},{\"product_name\":\"ワークフロー\",\"usage_count\":\"2\",\"usage_rank\":\"4\"},{\"product_name\":\"勤怠管理\",\"usage_count\":\"1\",\"usage_rank\":\"5\"}]"
+    },
+    {
+      "id": 61,
+      "title": "Lv.61 APIに渡すJSONを作る",
+      "answer_sql": "SELECT json_object('name', company_name, 'employees', employee_count) AS customer_json\nFROM customers\nORDER BY id\nLIMIT 3",
+      "order_sensitive": true,
+      "result_json": "[{\"customer_json\":\"{\\\"name\\\":\\\"株式会社アオゾラ商事\\\",\\\"employees\\\":120}\"},{\"customer_json\":\"{\\\"name\\\":\\\"ソラウミ技研株式会社\\\",\\\"employees\\\":45}\"},{\"customer_json\":\"{\\\"name\\\":\\\"株式会社みなと製作所\\\",\\\"employees\\\":300}\"}]"
+    },
+    {
+      "id": 62,
+      "title": "Lv.62 曜日別のログイン傾向",
+      "answer_sql": "SELECT strftime('%w', login_at) AS weekday, COUNT(*) AS login_count\nFROM login_logs\nGROUP BY weekday\nORDER BY weekday",
+      "order_sensitive": true,
+      "result_json": "[{\"weekday\":\"0\",\"login_count\":\"1\"},{\"weekday\":\"1\",\"login_count\":\"1\"},{\"weekday\":\"2\",\"login_count\":\"2\"},{\"weekday\":\"3\",\"login_count\":\"3\"},{\"weekday\":\"4\",\"login_count\":\"3\"},{\"weekday\":\"5\",\"login_count\":\"4\"},{\"weekday\":\"6\",\"login_count\":\"1\"}]"
+    },
+    {
+      "id": 63,
+      "title": "Lv.63 売上の移動平均",
+      "answer_sql": "WITH monthly AS (\n  SELECT billing_month, SUM(amount) AS total\n  FROM invoices\n  GROUP BY billing_month\n)\nSELECT billing_month, total,\n  AVG(total) OVER (ORDER BY billing_month ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) AS moving_avg\nFROM monthly\nORDER BY billing_month",
+      "order_sensitive": true,
+      "result_json": "[{\"billing_month\":\"2026-04\",\"total\":\"127800\",\"moving_avg\":\"127800\"},{\"billing_month\":\"2026-05\",\"total\":\"167400\",\"moving_avg\":\"147600\"},{\"billing_month\":\"2026-06\",\"total\":\"197200\",\"moving_avg\":\"182300\"}]"
+    },
+    {
+      "id": 64,
+      "title": "Lv.64 インデックスを意識した絞り込み",
+      "answer_sql": "SELECT login_at\nFROM login_logs\nWHERE user_id = 1\nORDER BY login_at DESC",
+      "order_sensitive": true,
+      "result_json": "[{\"login_at\":\"2026-07-03 09:02:00\"},{\"login_at\":\"2026-07-01 08:55:00\"},{\"login_at\":\"2026-06-29 09:12:00\"}]"
+    },
+    {
+      "id": 65,
+      "title": "Lv.65 インデックスが効く日付条件",
+      "answer_sql": "SELECT company_name, created_at\nFROM customers\nWHERE created_at >= '2025-01-01' AND created_at < '2026-01-01'\nORDER BY created_at",
+      "order_sensitive": true,
+      "result_json": "[{\"company_name\":\"グリーンリーフ株式会社\",\"created_at\":\"2025-01-20\"},{\"company_name\":\"株式会社ホシノ物流\",\"created_at\":\"2025-03-10\"},{\"company_name\":\"サクラ会計事務所\",\"created_at\":\"2025-05-01\"},{\"company_name\":\"株式会社ヤマビコ建設\",\"created_at\":\"2025-08-18\"}]"
+    },
+    {
+      "id": 66,
+      "title": "Lv.66 次のログインまでの流れを見る",
+      "answer_sql": "SELECT login_at,\n  LEAD(login_at) OVER (ORDER BY login_at) AS next_login\nFROM login_logs\nWHERE user_id = 1\nORDER BY login_at",
+      "order_sensitive": true,
+      "result_json": "[{\"login_at\":\"2026-06-29 09:12:00\",\"next_login\":\"2026-07-01 08:55:00\"},{\"login_at\":\"2026-07-01 08:55:00\",\"next_login\":\"2026-07-03 09:02:00\"},{\"login_at\":\"2026-07-03 09:02:00\",\"next_login\":\"\"}]"
+    },
+    {
+      "id": 67,
+      "title": "Lv.67 各企業の最初の契約プラン",
+      "answer_sql": "SELECT DISTINCT s.customer_id,\n  FIRST_VALUE(p.plan_name) OVER (PARTITION BY s.customer_id ORDER BY s.started_at) AS first_plan\nFROM subscriptions s\nINNER JOIN plans p ON s.plan_id = p.id\nORDER BY s.customer_id",
+      "order_sensitive": true,
+      "result_json": "[{\"customer_id\":\"1\",\"first_plan\":\"Business\"},{\"customer_id\":\"2\",\"first_plan\":\"Starter\"},{\"customer_id\":\"3\",\"first_plan\":\"Enterprise\"},{\"customer_id\":\"4\",\"first_plan\":\"Starter\"},{\"customer_id\":\"5\",\"first_plan\":\"Starter\"},{\"customer_id\":\"6\",\"first_plan\":\"Free\"},{\"customer_id\":\"7\",\"first_plan\":\"Starter\"},{\"customer_id\":\"8\",\"first_plan\":\"Starter\"}]"
+    },
+    {
+      "id": 68,
+      "title": "Lv.68 企業を規模で4グループに分ける",
+      "answer_sql": "SELECT company_name, employee_count,\n  NTILE(4) OVER (ORDER BY employee_count DESC) AS size_group\nFROM customers\nORDER BY employee_count DESC",
+      "order_sensitive": true,
+      "result_json": "[{\"company_name\":\"株式会社みなと製作所\",\"employee_count\":\"300\",\"size_group\":\"1\"},{\"company_name\":\"株式会社ヤマビコ建設\",\"employee_count\":\"210\",\"size_group\":\"1\"},{\"company_name\":\"株式会社ホシノ物流\",\"employee_count\":\"150\",\"size_group\":\"2\"},{\"company_name\":\"株式会社アオゾラ商事\",\"employee_count\":\"120\",\"size_group\":\"2\"},{\"company_name\":\"グリーンリーフ株式会社\",\"employee_count\":\"80\",\"size_group\":\"3\"},{\"company_name\":\"ソラウミ技研株式会社\",\"employee_count\":\"45\",\"size_group\":\"3\"},{\"company_name\":\"アマオト株式会社\",\"employee_count\":\"25\",\"size_group\":\"4\"},{\"company_name\":\"サクラ会計事務所\",\"employee_count\":\"12\",\"size_group\":\"4\"}]"
+    },
+    {
+      "id": 69,
+      "title": "Lv.69 解約予兆のある企業を探す",
+      "answer_sql": "SELECT c.company_name\nFROM customers c\nINNER JOIN subscriptions s ON c.id = s.customer_id\nWHERE s.status = 'active'\n  AND NOT EXISTS (\n    SELECT 1\n    FROM users u\n    INNER JOIN login_logs l ON u.id = l.user_id\n    WHERE u.customer_id = c.id AND l.login_at >= '2026-07-01'\n  )\nORDER BY c.company_name",
+      "order_sensitive": true,
+      "result_json": "[{\"company_name\":\"グリーンリーフ株式会社\"},{\"company_name\":\"株式会社ホシノ物流\"}]"
+    },
+    {
+      "id": 70,
+      "title": "Lv.70 卒業課題：MRR構成比レポート",
+      "answer_sql": "WITH plan_mrr AS (\n  SELECT p.plan_name, SUM(p.monthly_fee) AS mrr\n  FROM subscriptions s\n  INNER JOIN plans p ON s.plan_id = p.id\n  WHERE s.status = 'active'\n  GROUP BY p.plan_name\n)\nSELECT plan_name, mrr,\n  ROUND(100.0 * mrr / SUM(mrr) OVER (), 1) AS share\nFROM plan_mrr\nORDER BY mrr DESC",
+      "order_sensitive": true,
+      "result_json": "[{\"plan_name\":\"Enterprise\",\"mrr\":\"98000\",\"share\":\"49.7\"},{\"plan_name\":\"Business\",\"mrr\":\"89400\",\"share\":\"45.3\"},{\"plan_name\":\"Starter\",\"mrr\":\"9800\",\"share\":\"5\"},{\"plan_name\":\"Free\",\"mrr\":\"0\",\"share\":\"0\"}]"
+    }
+  ]
+}

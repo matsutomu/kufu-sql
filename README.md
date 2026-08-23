@@ -106,3 +106,16 @@ node scripts/gen_problems.cjs   # → backend/migrations/002_kufu_cloud_problems
 ## ライセンス
 
 Apache License 2.0
+
+## サードパーティ・ライセンス
+
+本サービスはブラウザ内SQL実行のため以下を**自前ホスティングで同梱**しています
+（`frontend/public/vendor/sql.js/1.14.1/`）。
+
+| ソフトウェア | ライセンス | 備考 |
+|---|---|---|
+| [sql.js](https://github.com/sql-js/sql.js) 1.14.1 | MIT | 著作権表示の保持が条件。原文を `LICENSE` / `AUTHORS` として同梱 |
+| [SQLite](https://www.sqlite.org/)（sql.jsに内包） | パブリックドメイン | 著作権放棄。<https://www.sqlite.org/copyright.html> |
+
+同梱物の取得元・検証結果（cdnjsとのバイト一致、SRI照合）は
+`frontend/public/vendor/sql.js/1.14.1/NOTICE.md` に記載。

@@ -36,6 +36,9 @@ type ExpectedResult struct {
 	ProblemID  int    `json:"problem_id"`
 	AnswerSQL  string `json:"answer_sql"`
 	ResultJSON string `json:"result_json"`
+	// OrderSensitive が false の問題は行順を採点に含めない（多重集合として比較する）。
+	// 正解SQLがトップレベル ORDER BY を持つ問題のみ true。
+	OrderSensitive bool `json:"order_sensitive"`
 }
 
 type Progress struct {
@@ -50,7 +53,7 @@ type Progress struct {
 }
 
 type ProblemDetail struct {
-	Problem  Problem  `json:"problem"`
-	Schema   Schema   `json:"schema"`
+	Problem  Problem        `json:"problem"`
+	Schema   Schema         `json:"schema"`
 	Expected ExpectedResult `json:"expected"`
 }

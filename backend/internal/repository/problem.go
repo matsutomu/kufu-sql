@@ -4,8 +4,8 @@ import (
 	"database/sql"
 	"fmt"
 
-	"github.com/matsutomu/kufu-sql/backend/internal/domain"
 	_ "github.com/lib/pq"
+	"github.com/matsutomu/kufu-sql/backend/internal/domain"
 )
 
 type ProblemRepository struct {
@@ -60,10 +60,10 @@ func (r *ProblemRepository) GetProblemDetail(id int) (*domain.ProblemDetail, err
 	}
 
 	err = r.db.QueryRow(`
-		SELECT id, problem_id, answer_sql, result_json
+		SELECT id, problem_id, answer_sql, result_json, order_sensitive
 		FROM expected_results WHERE problem_id = $1`, id).Scan(
 		&detail.Expected.ID, &detail.Expected.ProblemID,
-		&detail.Expected.AnswerSQL, &detail.Expected.ResultJSON)
+		&detail.Expected.AnswerSQL, &detail.Expected.ResultJSON, &detail.Expected.OrderSensitive)
 	if err != nil {
 		return nil, fmt.Errorf("GetProblemDetail expected: %w", err)
 	}

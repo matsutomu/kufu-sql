@@ -64,7 +64,7 @@ func (h *JudgeHandler) Judge(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	res := h.usecase.Judge(req, detail.Expected.ResultJSON, detail.Problem.Hint)
+	res := h.usecase.Judge(req, detail.Expected.ResultJSON, detail.Problem.Hint, detail.Expected.OrderSensitive)
 
 	if req.SessionID != "" {
 		if err := h.progressRepo.UpsertProgress(req.SessionID, req.ProblemID, res.IsCorrect, req.AnswerMode); err != nil {

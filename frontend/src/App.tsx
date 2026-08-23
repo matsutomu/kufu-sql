@@ -680,6 +680,13 @@ function ScenarioIntro({ onStart }: { onStart: () => void }) {
         <p style={{ fontSize: 11, color: "#aaa", marginTop: 24, lineHeight: 1.7 }}>
           ※ 本サービスに登場する企業・人物・データはすべて架空のものであり、実在の企業・団体・人物とは一切関係ありません。
         </p>
+        <p style={{ fontSize: 11, color: "#bbb", marginTop: 12, lineHeight: 1.7 }}>
+          ブラウザ内SQL実行に{" "}
+          <a href="https://github.com/sql-js/sql.js" target="_blank" rel="noopener noreferrer" style={{ color: "#bbb" }}>sql.js</a>
+          （MIT License）と{" "}
+          <a href="https://www.sqlite.org/" target="_blank" rel="noopener noreferrer" style={{ color: "#bbb" }}>SQLite</a>
+          （パブリックドメイン）を利用しています。
+        </p>
       </div>
     </div>
   );
